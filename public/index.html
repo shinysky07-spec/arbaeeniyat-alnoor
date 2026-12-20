@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أربعينية النور — أربعون يومًا من الأُنس بالقرآن الكريم</title>
+<meta name="description" content="تحدٍّ جماعي بين الفرق لقراءة سورة البقرة: صفحة واحدة يوميًا لكل مشارك خلال أربعين يومًا.">
+<meta name="theme-color" content="#0b4f40">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4f40'/%3E%3Cpath d='M40 14a18 18 0 1 0 10 32A15 15 0 1 1 40 14z' fill='%23d4b25e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --emerald:#0b4f40; --emerald-2:#0f6b55; --emerald-3:#13856a; --mint:#d8eee3; --mint-2:#eef8f2;
+  --gold:#c9a24a; --gold-2:#e3c77d; --gold-soft:#f4e8c6; --ivory:#fbf7ee; --ink:#1d2b27; --muted:#5f6f69;
+  --danger:#b4443a; --radius:18px; --shadow:0 10px 30px -12px rgba(11,79,64,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Tajawal",system-ui,sans-serif; color:var(--ink); background:var(--ivory);
+  min-height:100vh; line-height:1.7; -webkit-tap-highlight-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M40 8l9 23 23 9-23 9-9 23-9-23-23-9 23-9z'/%3E%3Crect x='24' y='24' width='32' height='32' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+a{color:inherit}
+button,input{font-family:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,79,64,.96);backdrop-filter:blur(8px);color:#fff;border-bottom:2px solid var(--gold)}
+.topbar .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:"Reem Kufi",sans-serif;font-size:1.15rem;color:var(--gold-2)}
+.brand svg{width:28px;height:28px}
+.nav{margin-inline-start:auto;display:flex;gap:4px}
+.nav a{color:#e9f4ef;text-decoration:none;padding:7px 11px;border-radius:999px;font-size:.92rem;white-space:nowrap}
+.nav a.active,.nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+@media (max-width:560px){ .nav a .lbl{display:none} .nav a{padding:7px 9px;font-size:1.1rem} }
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;
+  background:radial-gradient(ellipse at 50% 0%, #17876b 0%, var(--emerald) 55%, #083c31 100%);
+  padding:46px 0 90px;border-bottom-left-radius:50% 30px;border-bottom-right-radius:50% 30px}
+.hero::before{content:"";position:absolute;inset:0;opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e3c77d' stroke-width='1.1'%3E%3Cpath d='M60 10l14 36 36 14-36 14-14 36-14-36-36-14 36-14z'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate(45 60 60)'/%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3C/g%3E%3C/svg%3E")}
+.hero > *{position:relative}
+.lantern{position:absolute;top:0;width:54px;animation:sway 5s ease-in-out infinite;transform-origin:top center}
+.lantern.l1{right:6%} .lantern.l2{left:6%;animation-delay:-2.5s;width:44px}
+@keyframes sway{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+.crescent{width:74px;height:74px;margin:0 auto 4px;filter:drop-shadow(0 0 18px rgba(227,199,125,.55))}
+.hero h1{font-family:"Amiri",serif;font-weight:700;font-size:clamp(2.8rem,11vw,5.2rem);margin:0;line-height:1.25;
+  background:linear-gradient(180deg,#fff6d8 10%,var(--gold-2) 55%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 30px rgba(227,199,125,.25)}
+.hero .sub{font-family:"Amiri",serif;font-size:clamp(1.15rem,4.2vw,1.55rem);color:#f3ead0;margin:4px 0 6px}
+.hero .tag{display:inline-block;margin-top:6px;font-size:.95rem;color:#cfe9de;border:1px solid rgba(227,199,125,.45);padding:4px 14px;border-radius:999px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold-2);margin:10px 0}
+.ornament i{display:block;height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold-2),transparent)}
+
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid #efe6cf;padding:22px}
+.lift{margin-top:-64px;position:relative;z-index:2}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:640px){.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font-size:1.05rem;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .15s, box-shadow .15s, background .15s;min-height:52px}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--emerald-3),var(--emerald));color:#fff;box-shadow:0 8px 20px -8px rgba(11,79,64,.6)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#3a2c08;box-shadow:0 8px 20px -8px rgba(201,162,74,.7)}
+.btn-ghost{background:var(--mint-2);color:var(--emerald);border:1px solid var(--mint)}
+.btn-danger{background:#fbeceb;color:var(--danger);border:1px solid #f1cdca}
+.btn-sm{padding:7px 12px;min-height:36px;font-size:.9rem;border-radius:10px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-block{width:100%}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stat b{display:block;font-size:clamp(1.6rem,6vw,2.3rem);color:var(--emerald);font-weight:800;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+
+.section-title{font-family:"Amiri",serif;font-size:1.7rem;color:var(--emerald);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:"✦";color:var(--gold);font-size:1rem}
+p.lead{color:var(--muted);margin:4px 0 14px}
+
+label{display:block;font-weight:700;margin:12px 0 6px;color:var(--emerald)}
+input[type=text],input[type=password],input[type=date]{width:100%;padding:14px 14px;font-size:1.05rem;border-radius:12px;border:1.5px solid #e1d8bf;background:#fffdf8;outline:none;transition:border .15s, box-shadow .15s}
+input:focus{border-color:var(--emerald-3);box-shadow:0 0 0 4px rgba(19,133,106,.12)}
+.code-input{font-size:1.6rem!important;letter-spacing:.35em;text-align:center;text-transform:uppercase;direction:ltr;font-weight:800}
+.hint{font-size:.86rem;color:var(--muted)}
+.msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:500}
+.msg.err{background:#fbeceb;color:var(--danger)}
+.msg.ok{background:var(--mint-2);color:var(--emerald);border:1px solid var(--mint)}
+.msg.info{background:var(--gold-soft);color:#6b5217}
+
+.tabs{display:flex;background:var(--mint-2);border-radius:12px;padding:4px;margin-bottom:6px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer;font-size:1rem}
+.tabs button.on{background:#fff;color:var(--emerald);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+.code-box{direction:ltr;text-align:center;font-size:2.2rem;font-weight:800;letter-spacing:.3em;color:var(--emerald);background:var(--gold-soft);border:2px dashed var(--gold);border-radius:14px;padding:12px;margin:10px 0}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}
+.linkrow .btn{flex:1}
+
+/* board */
+.board{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;border:1px solid #efe6cf;box-shadow:0 4px 14px -10px rgba(11,79,64,.35);transition:transform .3s}
+.row.mine{border:2px solid var(--gold);background:#fffaf0}
+.rank{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--mint-2);color:var(--emerald);font-size:1.05rem}
+.rank.r1{background:linear-gradient(135deg,#f7e3a3,#c9a24a);color:#4a3608}
+.rank.r2{background:linear-gradient(135deg,#eef0f1,#b9c0c4);color:#384046}
+.rank.r3{background:linear-gradient(135deg,#f3d2b5,#c58b5b);color:#4d2b10}
+.tname{font-weight:800;font-size:1.05rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pages{text-align:center;min-width:60px}
+.pages b{display:block;font-size:1.45rem;color:var(--emerald);line-height:1}
+.pages span{font-size:.78rem;color:var(--muted)}
+.bar{height:10px;background:#efeadb;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--emerald-3));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pct{font-size:.78rem;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--emerald-3);font-weight:700}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#20b486;box-shadow:0 0 0 0 rgba(32,180,134,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(32,180,134,0)}100%{box-shadow:0 0 0 0 rgba(32,180,134,0)}}
+.search{margin:6px 0 12px}
+
+/* dashboard */
+.dash-head{text-align:center}
+.dash-head .tn{font-family:"Amiri",serif;font-size:2rem;color:var(--emerald);margin:0}
+.ring{position:relative;width:170px;height:170px;margin:8px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .c b{font-size:2.4rem;color:var(--emerald);line-height:1}
+.ring .c span{font-size:.85rem;color:var(--muted)}
+.read-btn{width:100%;font-size:1.25rem;padding:20px;border-radius:18px;min-height:70px}
+.done-badge{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--mint-2);border:2px solid var(--emerald-3);color:var(--emerald);border-radius:18px;padding:16px;font-weight:800;font-size:1.15rem}
+.days{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:10px}
+@media (max-width:420px){.days{grid-template-columns:repeat(8,1fr);gap:5px}}
+.day{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:.85rem;font-weight:700;background:#f4f0e4;color:#9a927c;border:1px solid transparent;user-select:none}
+.day.done{background:linear-gradient(135deg,var(--emerald-3),var(--emerald));color:#fff}
+.day.today{border:2px solid var(--gold);color:var(--emerald)}
+.day.today.done{color:#fff}
+.day.missed{background:#fff;border:1px dashed #d9cfb3}
+.day.can{cursor:pointer;background:var(--gold-soft);color:#6b5217;border:1px dashed var(--gold)}
+.day.future{opacity:.55}
+.quote{font-family:"Amiri",serif;font-size:1.25rem;text-align:center;color:var(--emerald);background:linear-gradient(180deg,#fffaf0,#fff);border:1px solid #efe1bb;border-radius:16px;padding:16px;position:relative}
+.quote small{display:block;font-family:"Tajawal";font-size:.85rem;color:var(--muted);margin-top:4px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #eadfc4}
+.kv:last-child{border:0}
+.kv b{color:var(--emerald);font-size:1.15rem}
+.private{font-size:.8rem;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+
+/* admin */
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{padding:9px 6px;border-bottom:1px solid #efe6cf;text-align:right;vertical-align:top}
+th{color:var(--emerald);font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{width:28px;height:28px;border-radius:7px;font-size:.72rem;display:grid;place-items:center;cursor:pointer;background:#f4f0e4;color:#9a927c;border:1px solid #e9e1ca}
+.chip.on{background:var(--emerald-3);color:#fff;border-color:var(--emerald-3)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed #eadfc4}
+.switch input{width:22px;height:22px;accent-color:var(--emerald)}
+details.team{border:1px solid #efe6cf;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+details.team summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700;list-style:none}
+details.team summary::-webkit-details-marker{display:none}
+
+.footer{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 0 40px}
+.footer .ayah{font-family:"Amiri",serif;font-size:clamp(1rem,4vw,1.2rem);color:var(--emerald);display:block;margin-bottom:4px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--emerald);color:#fff;padding:12px 20px;border-radius:14px;box-shadow:var(--shadow);z-index:60;transition:transform .35s,opacity .35s;opacity:0;visibility:hidden;font-weight:700;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.spinner{width:28px;height:28px;border:3px solid var(--mint);border-top-color:var(--emerald);border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.mt{margin-top:16px}.mt2{margin-top:26px}
+.book{width:120px;margin:0 auto;display:block}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:8px 44px 8px 0;}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;right:0;top:6px;width:32px;height:32px;border-radius:50%;background:var(--gold-soft);color:#6b5217;display:grid;place-items:center;font-weight:800;border:1px solid var(--gold-2)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 64 64"><path d="M40 10a22 22 0 1 0 12 39A18 18 0 1 1 40 10z" fill="#e3c77d"/><path d="M47 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff6d8"/></svg>
+      أربعينية النور
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="home">🏠<span class="lbl"> الرئيسية</span></a>
+      <a href="#/board" data-r="board">🏆<span class="lbl"> المنافسة</span></a>
+      <a href="#/me" data-r="me">📖<span class="lbl"> لوحتي</span></a>
+      <a href="#/admin" data-r="admin" id="navAdmin" hidden>⚙️<span class="lbl"> الإشراف</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="footer wrap">
+  <span class="ayah">﴿ خُذُوا مَا آتَيْنَاكُم بِقُوَّةٍ وَاذْكُرُوا مَا فِيهِ لَعَلَّكُمْ تَتَّقُونَ ﴾</span>
+  سورة البقرة: ٦٣ — أربعينية النور 🌙
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<template id="svg-lantern">
+<svg viewBox="0 0 60 150" xmlns="http://www.w3.org/2000/svg">
+  <line x1="30" y1="0" x2="30" y2="40" stroke="#e3c77d" stroke-width="1.5"/>
+  <circle cx="30" cy="42" r="4" fill="none" stroke="#e3c77d" stroke-width="2"/>
+  <path d="M18 52h24l-4 8H22z" fill="#c9a24a"/>
+  <path d="M20 60h20l6 18v28l-6 14H20l-6-14V78z" fill="rgba(255,220,140,.18)" stroke="#e3c77d" stroke-width="2"/>
+  <path d="M30 60v60M14 92h32M20 60l-6 18M40 60l6 18" stroke="#e3c77d" stroke-width="1" opacity=".7"/>
+  <ellipse cx="30" cy="92" rx="7" ry="12" fill="#ffe7a3" opacity=".85"><animate attributeName="opacity" values=".6;1;.6" dur="2.6s" repeatCount="indefinite"/></ellipse>
+  <path d="M20 120h20l-3 8H23z" fill="#c9a24a"/><path d="M30 128v10" stroke="#e3c77d" stroke-width="2"/><circle cx="30" cy="141" r="3" fill="#e3c77d"/>
+</svg>
+</template>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const arNum = (n) => Number(n).toLocaleString("ar-EG");
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+let token = store.get("noor_token");
+let meCache = null;
+let pollTimer = null;
+
+async function api(path, opts = {}) {
+  const headers = { "content-type": "application/json" };
+  if (token) headers.authorization = "Bearer " + token;
+  let res;
+  try {
+    res = await fetch("/api" + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  } catch {
+    throw new Error("تعذّر الاتصال، تأكد من الإنترنت وحاول مجددًا");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token && path !== "/login") { token = null; store.del("noor_token"); meCache = null; }
+  if (!res.ok) { const e = new Error(data.error || "حدث خطأ"); e.status = res.status; throw e; }
+  return data;
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+const spinner = () => '<div class="spinner"></div>';
+const lantern = () => $("#svg-lantern").innerHTML;
+
+const QUOTES = [
+  ["«اقرؤوا سورة البقرة؛ فإنّ أخذها بركة، وتركها حسرة، ولا تستطيعها البطلة»", "رواه مسلم"],
+  ["«لا تجعلوا بيوتكم مقابر، إنّ الشيطان ينفر من البيت الذي تُقرأ فيه سورة البقرة»", "رواه مسلم"],
+  ["«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه»", "رواه مسلم"],
+  ["«أحبّ الأعمال إلى الله أدومها وإن قلّ»", "متفق عليه"],
+  ["صفحة واحدة كل يوم… وبعد أربعين يومًا تكون قد صحبت سورة البقرة كلها بإذن الله", "همسة النور"],
+  ["«خيركم من تعلّم القرآن وعلّمه»", "رواه البخاري"],
+  ["رفيقك في الفريق ينتظر صفحتك اليوم، فلا تتأخر عليه 🤍", "روح الفريق"],
+  ["﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾", "سورة المزمل: ٤"],
+  ["«من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها»", "رواه الترمذي"],
+  ["القليل الدائم خير من الكثير المنقطع، واصل ولو بصفحة", "همسة النور"],
+];
+function quoteOfDay(day) { const q = QUOTES[((day || 1) - 1) % QUOTES.length]; return `<div class="quote">${q[0]}<small>${q[1]}</small></div>`; }
+
+// ---------- auth widget ----------
+function authForm(onDone, intro = "") {
+  const id = "auth" + Math.random().toString(36).slice(2, 7);
+  setTimeout(() => {
+    const root = document.getElementById(id); if (!root) return;
+    let mode = "register";
+    const draw = () => {
+      root.innerHTML = `
+        ${intro ? `<p class="lead">${intro}</p>` : ""}
+        <div class="tabs"><button type="button" data-m="register" class="${mode === "register" ? "on" : ""}">حساب جديد</button><button type="button" data-m="login" class="${mode === "login" ? "on" : ""}">لديّ حساب</button></div>
+        <form>
+          <label>اسم المستخدم</label>
+          <input type="text" name="u" autocomplete="username" required minlength="3" maxlength="30" placeholder="مثال: noor_2026">
+          <div class="hint">اسم المستخدم لا يظهر لأي أحد في لوحة المنافسة.</div>
+          <label>كلمة المرور</label>
+          <input type="password" name="p" autocomplete="${mode === "register" ? "new-password" : "current-password"}" required minlength="6" placeholder="٦ أحرف على الأقل">
+          <div class="err-slot"></div>
+          <button class="btn btn-primary btn-block mt" type="submit">${mode === "register" ? "إنشاء الحساب والمتابعة" : "تسجيل الدخول"}</button>
+        </form>`;
+      root.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { mode = b.dataset.m; draw(); }));
+      root.querySelector("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target, btn = f.querySelector("button[type=submit]");
+        btn.disabled = true;
+        try {
+          const d = await api(mode === "register" ? "/register" : "/login", { method: "POST", body: { username: f.u.value, password: f.p.value } });
+          token = d.token; store.set("noor_token", token); meCache = null;
+          await refreshMe();
+          onDone && onDone();
+        } catch (err) {
+          f.querySelector(".err-slot").innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
+          btn.disabled = false;
+        }
+      };
+    };
+    draw();
+  });
+  return `<div id="${id}"></div>`;
+}
+async function refreshMe() {
+  if (!token) { meCache = null; updateNav(); return null; }
+  try { meCache = await api("/me"); } catch (e) { if (e.status === 401) meCache = null; }
+  updateNav();
+  return meCache;
+}
+function updateNav() {
+  $("#navAdmin").hidden = !(meCache && meCache.user.isAdmin);
+}
+function logout() { token = null; store.del("noor_token"); meCache = null; updateNav(); location.hash = "#/"; toast("تم تسجيل الخروج"); }
+
+// ---------- pages ----------
+async function pageHome() {
+  app.innerHTML = `
+  <section class="hero">
+    <div class="lantern l1">${lantern()}</div>
+    <div class="lantern l2">${lantern()}</div>
+    <svg class="crescent" viewBox="0 0 100 100"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#c9a24a"/></linearGradient></defs><path d="M62 12a40 40 0 1 0 22 70A33 33 0 1 1 62 12z" fill="url(#gg)"/><path d="M72 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff6d8"/></svg>
+    <h1>أربعينية النور</h1>
+    <div class="ornament"><i></i>✦<i></i></div>
+    <p class="sub">أربعون يومًا من النور والبركة مع سورة البقرة</p>
+    <span class="tag">أربعون يومًا من الأُنس بالقرآن الكريم</span>
+  </section>
+  <div class="wrap">
+    <div class="card lift">
+      <div class="stats" id="homeStats">
+        <div class="stat"><b>—</b><span>فريقًا مشاركًا</span></div>
+        <div class="stat"><b>—</b><span>صفحة مقروءة</span></div>
+        <div class="stat"><b>—</b><span>يوم متبقٍّ</span></div>
+      </div>
+    </div>
+    <div class="grid g3 mt">
+      <a class="btn btn-gold" href="#/create">✨ أنشئ فريقك</a>
+      <a class="btn btn-primary" href="#/join">🤝 انضم إلى فريق</a>
+      <a class="btn btn-ghost" href="#/board">🏆 عرض لوحة المنافسة</a>
+    </div>
+    <div class="grid g2 mt2">
+      <div class="card">
+        <h2 class="section-title">عن التحدي</h2>
+        <p>تحدٍّ جماعي ممتع بين الفرق لقراءة <b>سورة البقرة</b>؛ يتكوّن كل فريق من <b>شخصين</b>، ويقرأ كل مشارك <b>صفحة واحدة يوميًا</b> طوال <b id="homeDays">أربعين</b> يومًا، ليكون هدف الفريق <b id="homeTarget">٨٠</b> صفحة.</p>
+        <p class="hint">🔒 لا تظهر أسماء الأعضاء ولا إنجازاتهم الفردية لأحد؛ يظهر للجميع اسم الفريق ومجموعه وترتيبه فقط.</p>
+      </div>
+      <div class="card">
+        <svg class="book" viewBox="0 0 160 100"><path d="M80 22C60 8 30 8 10 14v74c20-6 50-6 70 8z" fill="#fff" stroke="#0f6b55" stroke-width="3"/><path d="M80 22c20-14 50-14 70-8v74c-20-6-50-6-70 8z" fill="#fffaf0" stroke="#0f6b55" stroke-width="3"/><path d="M80 22v74" stroke="#c9a24a" stroke-width="3"/><g stroke="#c9a24a" stroke-width="2" opacity=".7"><path d="M22 32c16-3 34-3 48 4M22 46c16-3 34-3 48 4M22 60c16-3 34-3 48 4M90 36c14-7 32-7 48-4M90 50c14-7 32-7 48-4M90 64c14-7 32-7 48-4"/></g><path d="M80 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#c9a24a"/></svg>
+        <ol class="steps mt">
+          <li>أنشئ فريقًا باسم مميز، أو انضم بالرمز.</li>
+          <li>أرسل رابط الدعوة لرفيقك في الفريق.</li>
+          <li>اقرأ صفحتك واضغط «أتممت قراءة صفحة اليوم».</li>
+        </ol>
+      </div>
+    </div>
+  </div>`;
+  try {
+    const d = await api("/leaderboard");
+    $("#homeStats").innerHTML = `
+      <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا مشاركًا</span></div>
+      <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+      <div class="stat"><b>${arNum(d.settings.daysLeft)}</b><span>${d.settings.phase === "before" ? "يومًا (لم يبدأ بعد)" : "يوم متبقٍّ"}</span></div>`;
+    $("#homeDays").textContent = arNum(d.settings.totalDays);
+    $("#homeTarget").textContent = arNum(d.settings.teamTarget);
+  } catch {}
+}
+
+function needAuthPage(title, intro, after) {
+  app.innerHTML = `<div class="wrap mt2"><div class="card" style="max-width:520px;margin:0 auto">
+    <h2 class="section-title">${title}</h2>${authForm(after, intro)}</div></div>`;
+}
+
+async function pageCreate() {
+  if (!token) return needAuthPage("أنشئ فريقك", "أنشئ حسابًا بسيطًا أولًا لحفظ إنجازك بأمان على أي جهاز.", () => pageCreate());
+  app.innerHTML = `<div class="wrap mt2">${spinner()}</div>`;
+  const me = meCache || (await refreshMe());
+  if (!me) return needAuthPage("أنشئ فريقك", "سجّل الدخول للمتابعة.", () => pageCreate());
+  if (me.team) return showInvite(me.team, true);
+  app.innerHTML = `<div class="wrap mt2"><div class="card" style="max-width:520px;margin:0 auto">
+    <h2 class="section-title">أنشئ فريقك</h2>
+    <p class="lead">اختر اسمًا مميزًا لفريقك، وستحصل على رمز ورابط تدعو بهما رفيقك.</p>
+    ${!me.settings.registrationOpen ? `<div class="msg info">التسجيل مغلق حاليًا من قِبل المشرفة.</div>` : ""}
+    <form id="cf">
+      <label>اسم الفريق</label>
+      <input type="text" name="n" required minlength="2" maxlength="40" placeholder="مثال: فريق الهمّة">
+      <div id="cerr"></div>
+      <button class="btn btn-gold btn-block mt" ${!me.settings.registrationOpen ? "disabled" : ""}>✨ إنشاء الفريق</button>
+    </form>
+    <p class="hint mt">تريد الانضمام لفريق موجود؟ <a href="#/join">انضم برمز الفريق</a></p>
+  </div></div>`;
+  $("#cf").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.target.querySelector("button"); b.disabled = true;
+    try {
+      const t = await api("/teams", { method: "POST", body: { name: e.target.n.value } });
+      await refreshMe();
+      showInvite({ ...t, members: 1 }, false);
+      celebrate();
+    } catch (err) { $("#cerr").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; b.disabled = false; }
+  };
+}
+
+function showInvite(team, existing) {
+  const link = `${location.origin}/#/join/${team.code}`;
+  app.innerHTML = `<div class="wrap mt2"><div class="card center" style="max-width:520px;margin:0 auto">
+    <h2 class="section-title" style="justify-content:center">${existing ? "فريقك" : "تمّ إنشاء الفريق 🎉"}</h2>
+    <p style="font-family:Amiri;font-size:1.8rem;color:var(--emerald);margin:0">${esc(team.name)}</p>
+    ${team.members >= 2 ? `<div class="msg ok">الفريق مكتمل ✓ — عضوان</div>` : `
+      <p class="lead">أرسل هذا الرمز أو الرابط لرفيقك ليدخل من هاتفه وينضم إليك:</p>
+      <div class="code-box">${esc(team.code)}</div>
+      <div class="linkrow">
+        <button class="btn btn-primary" id="copyLink">📋 نسخ رابط الدعوة</button>
+        <button class="btn btn-ghost" id="shareLink">📤 مشاركة</button>
+      </div>
+      <a class="btn btn-ghost btn-block mt" href="https://wa.me/?text=${encodeURIComponent(`انضم إلى فريقي «${team.name}» في تحدي أربعينية النور 🌙\nصفحة من سورة البقرة كل يوم\n${link}`)}" target="_blank" rel="noopener">💬 إرسال عبر واتساب</a>`}
+    <a class="btn btn-gold btn-block mt" href="#/me">📖 الذهاب إلى لوحتي</a>
+  </div></div>`;
+  const c = $("#copyLink");
+  if (c) c.onclick = async () => {
+    try { await navigator.clipboard.writeText(link); toast("تم نسخ رابط الدعوة ✓"); }
+    catch { prompt("انسخ الرابط:", link); }
+  };
+  const s = $("#shareLink");
+  if (s) s.onclick = async () => {
+    if (navigator.share) { try { await navigator.share({ title: "أربعينية النور", text: `انضم إلى فريقي «${team.name}» في أربعينية النور 🌙`, url: link }); } catch {} }
+    else c.click();
+  };
+}
+
+async function pageJoin(code) {
+  code = (code || "").toUpperCase();
+  app.innerHTML = `<div class="wrap mt2"><div class="card" style="max-width:520px;margin:0 auto">
+    <h2 class="section-title">انضم إلى فريق</h2>
+    <p class="lead">أدخل رمز الفريق الذي أرسله لك رفيقك.</p>
+    <form id="jf">
+      <input class="code-input" type="text" name="c" maxlength="6" required value="${esc(code)}" placeholder="------" autocomplete="off">
+      <button class="btn btn-primary btn-block mt">🔍 البحث عن الفريق</button>
+    </form>
+    <div id="jres"></div>
+  </div></div>`;
+  const lookup = async (c) => {
+    const box = $("#jres"); box.innerHTML = spinner();
+    try {
+      const t = await api("/teams/" + encodeURIComponent(c));
+      if (t.full) { box.innerHTML = `<div class="msg info mt">فريق «${esc(t.name)}» مكتمل (عضوان)، لا يمكن الانضمام إليه.</div>`; return; }
+      if (!token) {
+        box.innerHTML = `<div class="msg ok mt">وجدنا الفريق: <b>${esc(t.name)}</b> — أنشئ حسابك للانضمام.</div>${authForm(() => pageJoin(c))}`;
+        return;
+      }
+      const me = meCache || (await refreshMe());
+      if (me && me.team) { box.innerHTML = `<div class="msg info mt">أنت عضو في فريق «${esc(me.team.name)}» بالفعل، ولا يمكن الانضمام لأكثر من فريق.</div>`; return; }
+      box.innerHTML = `<div class="card mt center" style="box-shadow:none;background:var(--mint-2)">
+        <div class="hint">هل هذا فريقك؟</div>
+        <p style="font-family:Amiri;font-size:1.8rem;color:var(--emerald);margin:4px 0">${esc(t.name)}</p>
+        <div class="hint">عدد الأعضاء الحالي: ${arNum(t.members)} من ٢</div>
+        <button class="btn btn-gold btn-block mt" id="confirmJoin">✅ تأكيد الانضمام</button></div>`;
+      $("#confirmJoin").onclick = async (e) => {
+        e.target.disabled = true;
+        try {
+          const r = await api(`/teams/${encodeURIComponent(c)}/join`, { method: "POST" });
+          await refreshMe();
+          box.innerHTML = `<div class="msg ok mt">${r.full ? `🎉 اكتمل فريق «${esc(r.name)}»! أصبحتما عضوين، ابدآ رحلة النور.` : `انضممت إلى «${esc(r.name)}».`}</div>
+            <a class="btn btn-gold btn-block" href="#/me">📖 الذهاب إلى لوحتي</a>`;
+          celebrate();
+        } catch (err) { box.innerHTML = `<div class="msg err mt">${esc(err.message)}</div>`; }
+      };
+    } catch (err) { box.innerHTML = `<div class="msg err mt">${esc(err.message)}</div>`; }
+  };
+  $("#jf").onsubmit = (e) => { e.preventDefault(); const c = e.target.c.value.trim().toUpperCase(); if (c) { history.replaceState(null, "", "#/join/" + c); lookup(c); } };
+  if (code) lookup(code);
+}
+
+function ring(value, max, label) {
+  const r = 70, C = 2 * Math.PI * r, p = Math.min(1, max ? value / max : 0);
+  return `<div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">
+    <circle cx="85" cy="85" r="${r}" fill="none" stroke="#efeadb" stroke-width="14"/>
+    <circle cx="85" cy="85" r="${r}" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" style="transition:stroke-dashoffset 1s"/>
+    <defs><linearGradient id="rg"><stop offset="0" stop-color="#c9a24a"/><stop offset="1" stop-color="#13856a"/></linearGradient></defs></svg>
+    <div class="c"><div><b>${arNum(value)}</b><span>${label}</span></div></div></div>`;
+}
+
+async function pageMe() {
+  if (!token) return needAuthPage("لوحتي", "سجّل الدخول لمتابعة إنجازك.", () => pageMe());
+  app.innerHTML = `<div class="wrap mt2">${spinner()}</div>`;
+  const me = await refreshMe();
+  if (!me) return needAuthPage("لوحتي", "انتهت الجلسة، سجّل الدخول مرة أخرى.", () => pageMe());
+  renderMe(me);
+  startPoll(async () => { const m = await refreshMe(); if (m && location.hash.startsWith("#/me")) renderMe(m, true); }, 10000);
+}
+
+function renderMe(me, quiet) {
+  const s = me.settings;
+  if (!me.team) {
+    app.innerHTML = `<div class="wrap mt2"><div class="card center" style="max-width:520px;margin:0 auto">
+      <h2 class="section-title" style="justify-content:center">أهلًا ${esc(me.user.username)} 🌙</h2>
+      <p class="lead">لم تنضم إلى فريق بعد. أنشئ فريقك أو انضم برمز رفيقك لتبدأ.</p>
+      <div class="grid g2"><a class="btn btn-gold" href="#/create">✨ أنشئ فريقك</a><a class="btn btn-primary" href="#/join">🤝 انضم إلى فريق</a></div>
+      <button class="btn btn-ghost btn-sm mt" onclick="logout()">تسجيل الخروج</button></div></div>`;
+    return;
+  }
+  const t = me.team, done = new Set(me.myDays);
+  let action = "";
+  if (s.phase === "before") action = `<div class="msg info center">يبدأ التحدي بإذن الله في ${esc(s.startDate)} — استعدّ 🌙</div>`;
+  else if (s.phase === "after") action = `<div class="msg ok center">انتهى التحدي، تقبّل الله منكم 🤍</div>`;
+  else if (me.doneToday) action = `<div class="done-badge">✅ أتممت صفحة اليوم ${arNum(s.dayIndex)} — بارك الله فيك</div>
+      <div class="center mt"><button class="btn btn-ghost btn-sm" id="undoBtn">↩︎ تراجع (سجّلتها بالخطأ)</button></div>`;
+  else action = `<button class="btn btn-gold read-btn" id="readBtn">📖 أتممت قراءة صفحة اليوم</button>
+      <p class="hint center">اليوم ${arNum(s.dayIndex)} من ${arNum(s.totalDays)}</p>`;
+
+  let cells = "";
+  for (let d = 1; d <= s.totalDays; d++) {
+    const cur = s.rawDayIndex;
+    let cls = "day";
+    if (done.has(d)) cls += " done";
+    else if (d < cur) cls += s.allowMakeup && s.phase === "running" ? " can" : " missed";
+    else if (d > cur) cls += " future";
+    if (d === cur) cls += " today";
+    cells += `<div class="${cls}" data-d="${d}" title="اليوم ${d}">${arNum(d)}</div>`;
+  }
+  const teamPct = Math.round((t.total / s.teamTarget) * 100);
+  app.innerHTML = `<div class="wrap mt2">
+    <div class="card dash-head">
+      <div class="hint">فريقك</div>
+      <p class="tn">${esc(t.name)}</p>
+      <div class="hint">${t.members >= 2 ? "الفريق مكتمل ✓" : `بانتظار انضمام رفيقك — <a href="#/invite">رابط الدعوة</a>`}</div>
+      <div class="grid g2 mt">
+        <div>${ring(me.myTotal, s.totalDays, "صفحاتي")}<span class="private">🔒 مؤشرك الشخصي لا يراه سواك</span></div>
+        <div>${ring(t.total, s.teamTarget, "صفحات الفريق")}<span class="private">${arNum(teamPct)}٪ من هدف ${arNum(s.teamTarget)} صفحة</span></div>
+      </div>
+      <div class="mt">${action}</div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <div class="kv"><span>اليوم الحالي</span><b>${s.dayIndex ? arNum(s.dayIndex) + " / " + arNum(s.totalDays) : "—"}</b></div>
+        <div class="kv"><span>الأيام المتبقية</span><b>${arNum(s.daysLeft)}</b></div>
+        <div class="kv"><span>ترتيب فريقك</span><b>${t.rank ? arNum(t.rank) + " من " + arNum(t.teamsCount) : "—"}</b></div>
+        <div class="kv"><span>مجموع إنجاز الفريق</span><b>${arNum(t.total)} صفحة</b></div>
+      </div>
+      <div>${quoteOfDay(s.dayIndex || 1)}</div>
+    </div>
+    <div class="card mt">
+      <h3 class="section-title" style="font-size:1.35rem">عدّاد الأيام الأربعين</h3>
+      ${s.allowMakeup && s.phase === "running" ? `<p class="hint">التعويض مفعّل: اضغط على يوم سابق (باللون الذهبي) لتسجيل صفحة فاتتك.</p>` : ""}
+      <div class="days" id="days">${cells}</div>
+    </div>
+    <div class="center mt"><button class="btn btn-ghost btn-sm" onclick="logout()">تسجيل الخروج (${esc(me.user.username)})</button></div>
+  </div>`;
+  const rb = $("#readBtn");
+  if (rb) rb.onclick = async () => {
+    rb.disabled = true;
+    try { await api("/checkin", { method: "POST", body: {} }); celebrate(); toast("تقبّل الله منك 🤍 سُجّلت صفحة اليوم"); renderMe(await refreshMe()); }
+    catch (e) { toast(e.message); rb.disabled = false; renderMe(await refreshMe()); }
+  };
+  const ub = $("#undoBtn");
+  if (ub) ub.onclick = async () => {
+    if (!confirm("هل تريد إلغاء تسجيل صفحة اليوم؟")) return;
+    try { await api("/checkin", { method: "DELETE", body: { day: s.dayIndex } }); toast("تم التراجع"); renderMe(await refreshMe()); }
+    catch (e) { toast(e.message); }
+  };
+  $("#days").onclick = async (e) => {
+    const c = e.target.closest(".day.can"); if (!c) return;
+    const d = +c.dataset.d;
+    if (!confirm(`تسجيل صفحة تعويضية عن اليوم ${d}؟`)) return;
+    try { await api("/checkin", { method: "POST", body: { day: d } }); toast("سُجّلت صفحة التعويض ✓"); renderMe(await refreshMe()); }
+    catch (er) { toast(er.message); }
+  };
+}
+
+async function pageInvite() {
+  if (!token) return pageCreate();
+  const me = meCache || (await refreshMe());
+  if (me && me.team) showInvite(me.team, true); else location.hash = "#/create";
+}
+
+let boardFilter = "";
+async function pageBoard() {
+  app.innerHTML = `<div class="wrap mt2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 class="section-title" style="margin:0">لوحة المنافسة</h2>
+        <span class="live">تحديث مباشر</span>
+      </div>
+      <p class="lead" id="boardMeta">ترتيب الفرق حسب مجموع الصفحات المنجزة.</p>
+      <div class="stats" id="boardStats"></div>
+    </div>
+    <input class="search" type="text" id="bsearch" placeholder="🔍 ابحث عن اسم فريق…" value="${esc(boardFilter)}" style="margin-top:14px">
+    <div class="board" id="board">${spinner()}</div>
+  </div>`;
+  $("#bsearch").oninput = (e) => { boardFilter = e.target.value; drawBoard(); };
+  if (token && !meCache) refreshMe();
+  await loadBoard();
+  startPoll(loadBoard, 5000);
+}
+let boardData = null;
+async function loadBoard() {
+  try { boardData = await api("/leaderboard"); drawBoard(); } catch (e) { const b = $("#board"); if (b && !boardData) b.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+function drawBoard() {
+  const b = $("#board"); if (!b || !boardData) return;
+  const d = boardData, s = d.settings;
+  $("#boardStats").innerHTML = `
+    <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا</span></div>
+    <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+    <div class="stat"><b>${s.dayIndex ? arNum(s.dayIndex) : "—"}</b><span>${s.phase === "before" ? "لم يبدأ بعد" : s.phase === "after" ? "انتهى التحدي" : "اليوم من " + arNum(s.totalDays)}</span></div>`;
+  $("#boardMeta").textContent = `الهدف لكل فريق: ${arNum(s.teamTarget)} صفحة خلال ${arNum(s.totalDays)} يومًا.`;
+  const mine = meCache && meCache.team ? meCache.team.name : null;
+  const q = boardFilter.trim();
+  const list = d.teams.filter((t) => !q || t.name.includes(q));
+  if (!d.teams.length) { b.innerHTML = `<div class="card center"><p class="lead">لا توجد فرق بعد، كن أول المتسابقين!</p><a class="btn btn-gold" href="#/create">✨ أنشئ فريقك</a></div>`; return; }
+  if (!list.length) { b.innerHTML = `<div class="msg info">لا يوجد فريق بهذا الاسم.</div>`; return; }
+  b.innerHTML = list.map((t) => {
+    const pct = Math.min(100, Math.round((t.total / s.teamTarget) * 100));
+    return `<div class="row ${t.name === mine ? "mine" : ""}">
+      <div class="rank ${t.rank <= 3 ? "r" + t.rank : ""}">${t.rank <= 3 ? ["🥇", "🥈", "🥉"][t.rank - 1] : arNum(t.rank)}</div>
+      <div style="min-width:0"><div class="tname">${esc(t.name)}${t.name === mine ? ' <span class="hint">(فريقك)</span>' : ""}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div><div class="pct">${arNum(pct)}٪ من الهدف</div></div>
+      <div class="pages"><b>${arNum(t.total)}</b><span>صفحة</span></div></div>`;
+  }).join("");
+}
+
+// ---------- admin ----------
+async function pageAdmin() {
+  if (!token) return needAuthPage("لوحة الإشراف", "سجّل الدخول بحساب المشرفة.", () => pageAdmin());
+  app.innerHTML = `<div class="wrap mt2">${spinner()}</div>`;
+  let d;
+  try { d = await api("/admin/overview"); } catch (e) {
+    app.innerHTML = `<div class="wrap mt2"><div class="msg err">${esc(e.message)}</div></div>`; return;
+  }
+  const s = d.settings;
+  app.innerHTML = `<div class="wrap mt2">
+    <div class="card">
+      <h2 class="section-title">لوحة الإشراف</h2>
+      <p class="hint">🔒 هذه الصفحة للمشرفة فقط، والإنجازات الفردية هنا لأغراض الإدارة.</p>
+      <div class="stats mt">
+        <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا</span></div>
+        <div class="stat"><b>${arNum(d.stats.participants)}</b><span>مشاركًا في فرق</span></div>
+        <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3 class="section-title" style="font-size:1.35rem">إعدادات التحدي</h3>
+      <form id="sf">
+        <div class="grid g2">
+          <div><label>تاريخ البداية</label><input type="date" name="start" value="${esc(s.startDate)}" required></div>
+          <div><label>تاريخ النهاية</label><input type="date" name="end" value="${esc(s.endDate)}" required></div>
+        </div>
+        <p class="hint">المدة الحالية: ${arNum(s.totalDays)} يومًا — اليوم (بتوقيت مسقط): ${esc(s.today)}${s.dayIndex ? ` — اليوم ${arNum(s.dayIndex)} من التحدي` : ""}</p>
+        <div class="switch"><span><b>التسجيل مفتوح</b><br><span class="hint">إنشاء الفرق والانضمام إليها</span></span><input type="checkbox" name="reg" ${s.registrationOpen ? "checked" : ""}></div>
+        <div class="switch"><span><b>السماح بالتعويض</b><br><span class="hint">تسجيل صفحة عن يوم سابق فات المشارك (صفحة واحدة لكل يوم)</span></span><input type="checkbox" name="mk" ${s.allowMakeup ? "checked" : ""}></div>
+        <button class="btn btn-primary mt">💾 حفظ الإعدادات</button>
+      </form>
+    </div>
+    <div class="card mt">
+      <h3 class="section-title" style="font-size:1.35rem">الفرق والمشاركون</h3>
+      <p class="hint">اضغط على الفريق لعرض الأعضاء. اضغط على رقم أي يوم لإضافة إنجاز أو حذفه (تصحيح).</p>
+      <input type="text" id="asearch" placeholder="🔍 ابحث عن فريق أو مستخدم">
+      <div id="ateams" class="mt"></div>
+      ${d.loneUsers.length ? `<p class="hint mt">مستخدمون لم ينضموا لفريق بعد: ${d.loneUsers.map((u) => esc(u.username)).join("، ")}</p>` : ""}
+    </div>
+  </div>`;
+  $("#sf").onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target;
+    try {
+      await api("/admin/settings", { method: "POST", body: { startDate: f.start.value, endDate: f.end.value, registrationOpen: f.reg.checked, allowMakeup: f.mk.checked } });
+      toast("تم حفظ الإعدادات ✓"); pageAdmin();
+    } catch (er) { toast(er.message); }
+  };
+  const draw = () => {
+    const q = $("#asearch").value.trim().toLowerCase();
+    const list = d.teams.filter((t) => !q || t.name.toLowerCase().includes(q) || t.members.some((m) => m.username.toLowerCase().includes(q)));
+    $("#ateams").innerHTML = list.length ? list.map((t) => `
+      <details class="team" ${q ? "open" : ""}>
+        <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span>${arNum(t.total)} صفحة · ${arNum(t.members.length)}/٢</span></summary>
+        ${t.members.map((m) => `<div class="mt"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} صفحة</span>
+          <div class="chips">${Array.from({ length: s.totalDays }, (_, i) => i + 1).map((day) => `<span class="chip ${m.days.includes(day) ? "on" : ""}" data-u="${m.id}" data-d="${day}">${day}</span>`).join("")}</div></div>`).join("")}
+        <button class="btn btn-danger btn-sm mt" data-del="${t.id}" data-name="${esc(t.name)}">🗑 حذف الفريق</button>
+      </details>`).join("") : `<p class="hint">لا توجد نتائج.</p>`;
+  };
+  draw();
+  $("#asearch").oninput = draw;
+  $("#ateams").onclick = async (e) => {
+    const chip = e.target.closest(".chip");
+    if (chip) {
+      const on = chip.classList.contains("on");
+      try {
+        await api("/admin/reading", { method: "POST", body: { userId: +chip.dataset.u, day: +chip.dataset.d, action: on ? "remove" : "add" } });
+        chip.classList.toggle("on");
+        const m = d.teams.flatMap((t) => t.members).find((x) => x.id === +chip.dataset.u);
+        if (m) { const day = +chip.dataset.d; m.days = on ? m.days.filter((x) => x !== day) : [...m.days, day]; }
+        d.teams.forEach((t) => (t.total = t.members.reduce((a, x) => a + x.days.length, 0)));
+        toast(on ? "حُذف الإنجاز" : "أضيف الإنجاز");
+      } catch (er) { toast(er.message); }
+      return;
+    }
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      if (!confirm(`حذف فريق «${del.dataset.name}» نهائيًا مع إنجازات أعضائه؟ لا يمكن التراجع.`)) return;
+      try { await api("/admin/teams/" + del.dataset.del, { method: "DELETE" }); toast("تم حذف الفريق"); pageAdmin(); }
+      catch (er) { toast(er.message); }
+    }
+  };
+}
+
+// ---------- effects ----------
+function celebrate() {
+  const c = document.createElement("canvas"); c.className = "confetti"; document.body.appendChild(c);
+  const ctx = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#c9a24a", "#e3c77d", "#13856a", "#0b4f40", "#fff3c9"];
+  const ps = Array.from({ length: 90 }, () => ({ x: c.width / 2, y: c.height * 0.55, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 4, r: Math.random() * 5 + 3, c: cols[(Math.random() * cols.length) | 0], s: Math.random() < 0.5 }));
+  let f = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.35; ctx.fillStyle = p.c; ctx.beginPath();
+      if (p.s) { ctx.moveTo(p.x, p.y - p.r); ctx.lineTo(p.x + p.r, p.y); ctx.lineTo(p.x, p.y + p.r); ctx.lineTo(p.x - p.r, p.y); } else ctx.arc(p.x, p.y, p.r * 0.7, 0, 7);
+      ctx.fill(); });
+    if (++f < 110) requestAnimationFrame(tick); else c.remove();
+  })();
+}
+
+// ---------- router ----------
+function startPoll(fn, ms) {
+  stopPoll();
+  pollTimer = setInterval(() => { if (!document.hidden) fn(); }, ms);
+}
+function stopPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+function route() {
+  stopPoll();
+  const h = location.hash.replace(/^#\/?/, "");
+  const [r, arg] = h.split("/");
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.r === (r || "home")));
+  window.scrollTo(0, 0);
+  ({ "": pageHome, create: pageCreate, join: () => pageJoin(arg), me: pageMe, board: pageBoard, admin: pageAdmin, invite: pageInvite }[r] || pageHome)();
+}
+window.addEventListener("hashchange", route);
+if (token) refreshMe();
+route();
+</script>
+</body>
+</html>

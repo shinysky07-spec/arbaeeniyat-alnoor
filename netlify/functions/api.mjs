@@ -1,0 +1,426 @@
+import { getDatabase } from "@netlify/database";
+import crypto from "node:crypto";
+
+let _db;
+function db() {
+  if (!_db) {
+    _db = process.env.TEST_DB_URL
+      ? getDatabase({ connectionString: process.env.TEST_DB_URL })
+      : getDatabase();
+  }
+  return _db;
+}
+
+const SECRET = () => process.env.SESSION_SECRET || "dev-secret-change-me";
+const ADMIN_USERNAMES = () =>
+  (process.env.ADMIN_USERNAMES || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+const TZ_OFFSET_MS = 4 * 3600 * 1000; // Asia/Muscat
+const DAY_MS = 86400000;
+
+// ---------- helpers ----------
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+const fail = (msg, status = 400) => json({ error: msg }, status);
+
+function todayStr() {
+  return new Date(Date.now() + TZ_OFFSET_MS).toISOString().slice(0, 10);
+}
+function dateToNum(s) {
+  return Date.parse(s + "T00:00:00Z");
+}
+function addDays(s, n) {
+  return new Date(dateToNum(s) + n * DAY_MS).toISOString().slice(0, 10);
+}
+
+async function getSettings() {
+  const rows = await db().sql`SELECT key, value::text AS value FROM settings`;
+  const s = {};
+  for (const r of rows) s[r.key] = JSON.parse(r.value);
+  const totalDays = Math.max(1, Math.round((dateToNum(s.end_date) - dateToNum(s.start_date)) / DAY_MS) + 1);
+  const today = todayStr();
+  const dayIndex = Math.floor((dateToNum(today) - dateToNum(s.start_date)) / DAY_MS) + 1;
+  let phase = "running";
+  if (dayIndex < 1) phase = "before";
+  else if (dayIndex > totalDays) phase = "after";
+  return {
+    startDate: s.start_date,
+    endDate: s.end_date,
+    registrationOpen: !!s.registration_open,
+    allowMakeup: !!s.allow_makeup,
+    totalDays,
+    teamTarget: totalDays * 2,
+    today,
+    dayIndex: phase === "running" ? dayIndex : null,
+    rawDayIndex: dayIndex,
+    phase,
+    daysLeft: phase === "before" ? totalDays : phase === "after" ? 0 : totalDays - dayIndex,
+  };
+}
+
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString("hex");
+}
+function sign(payload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto.createHmac("sha256", SECRET()).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+function verify(token) {
+  if (!token || !token.includes(".")) return null;
+  const [body, sig] = token.split(".");
+  const expected = crypto.createHmac("sha256", SECRET()).update(body).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (p.exp && p.exp < Date.now()) return null;
+    return p;
+  } catch {
+    return null;
+  }
+}
+async function currentUser(req) {
+  const h = req.headers.get("authorization") || "";
+  const p = verify(h.replace(/^Bearer\s+/i, ""));
+  if (!p) return null;
+  const rows = await db().sql`SELECT id, username, team_id, is_admin FROM users WHERE id = ${p.uid}`;
+  const u = rows[0];
+  if (!u) return null;
+  u.is_admin = u.is_admin || ADMIN_USERNAMES().includes(u.username.toLowerCase());
+  return u;
+}
+function issueToken(u) {
+  return sign({ uid: u.id, exp: Date.now() + 180 * DAY_MS });
+}
+function genCode() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let s = "";
+  const bytes = crypto.randomBytes(6);
+  for (const b of bytes) s += alphabet[b % alphabet.length];
+  return s;
+}
+async function body(req) {
+  try {
+    return await req.json();
+  } catch {
+    return {};
+  }
+}
+const cleanName = (s) => String(s || "").replace(/\s+/g, " ").trim();
+
+// ---------- handlers ----------
+async function register(req) {
+  const { username, password } = await body(req);
+  const name = cleanName(username);
+  if (name.length < 3 || name.length > 30) return fail("اسم المستخدم يجب أن يكون بين 3 و30 حرفًا");
+  if (!/^[\p{L}\p{N}_.\-]+$/u.test(name)) return fail("اسم المستخدم يقبل الحروف والأرقام و _ . - فقط وبدون مسافات");
+  if (!password || String(password).length < 6) return fail("كلمة المرور يجب ألا تقل عن 6 أحرف");
+  const exists = await db().sql`SELECT 1 FROM users WHERE LOWER(username) = LOWER(${name})`;
+  if (exists.length) return fail("اسم المستخدم محجوز، اختر اسمًا آخر", 409);
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = hashPassword(String(password), salt);
+  try {
+    const [u] = await db().sql`
+      INSERT INTO users (username, pass_hash, salt) VALUES (${name}, ${hash}, ${salt})
+      RETURNING id, username`;
+    return json({ token: issueToken(u), username: u.username });
+  } catch (e) {
+    return fail("اسم المستخدم محجوز، اختر اسمًا آخر", 409);
+  }
+}
+
+async function login(req) {
+  const { username, password } = await body(req);
+  const name = cleanName(username);
+  const rows = await db().sql`SELECT id, username, pass_hash, salt FROM users WHERE LOWER(username) = LOWER(${name})`;
+  const u = rows[0];
+  if (!u) {
+    hashPassword(String(password || "x"), "00000000000000000000000000000000");
+    return fail("اسم المستخدم أو كلمة المرور غير صحيحة", 401);
+  }
+  const h = hashPassword(String(password || ""), u.salt);
+  if (!crypto.timingSafeEqual(Buffer.from(h, "hex"), Buffer.from(u.pass_hash, "hex")))
+    return fail("اسم المستخدم أو كلمة المرور غير صحيحة", 401);
+  return json({ token: issueToken(u), username: u.username });
+}
+
+async function teamTotal(teamId) {
+  const [r] = await db().sql`
+    SELECT COUNT(r.*)::int AS total FROM readings r JOIN users u ON u.id = r.user_id WHERE u.team_id = ${teamId}`;
+  return r.total;
+}
+
+async function me(user) {
+  const settings = await getSettings();
+  const days = (await db().sql`SELECT day FROM readings WHERE user_id = ${user.id} ORDER BY day`).map((r) => r.day);
+  let team = null;
+  if (user.team_id) {
+    const [t] = await db().sql`SELECT id, name, code FROM teams WHERE id = ${user.team_id}`;
+    if (t) {
+      const [m] = await db().sql`SELECT COUNT(*)::int AS n FROM users WHERE team_id = ${t.id}`;
+      const total = await teamTotal(t.id);
+      const ranks = await leaderboardRows();
+      const mine = ranks.find((x) => x.id === t.id);
+      team = { name: t.name, code: t.code, members: m.n, total, rank: mine ? mine.rank : null, teamsCount: ranks.length };
+    }
+  }
+  return json({
+    user: { username: user.username, isAdmin: user.is_admin },
+    team,
+    myDays: days,
+    myTotal: days.length,
+    doneToday: settings.dayIndex ? days.includes(settings.dayIndex) : false,
+    settings,
+  });
+}
+
+async function createTeam(req, user) {
+  const settings = await getSettings();
+  if (!settings.registrationOpen) return fail("التسجيل مغلق حاليًا من قِبل المشرفة");
+  if (user.team_id) return fail("أنت عضو في فريق بالفعل، لا يمكن الانضمام لأكثر من فريق");
+  const name = cleanName((await body(req)).name);
+  if (name.length < 2 || name.length > 40) return fail("اسم الفريق يجب أن يكون بين 2 و40 حرفًا");
+  const client = await db().pool.connect();
+  try {
+    await client.query("BEGIN");
+    const u = await client.query("SELECT team_id FROM users WHERE id = $1 FOR UPDATE", [user.id]);
+    if (u.rows[0].team_id) {
+      await client.query("ROLLBACK");
+      return fail("أنت عضو في فريق بالفعل");
+    }
+    const dup = await client.query("SELECT 1 FROM teams WHERE LOWER(name) = LOWER($1)", [name]);
+    if (dup.rows.length) {
+      await client.query("ROLLBACK");
+      return fail("اسم الفريق مستخدم، اختر اسمًا مميزًا آخر", 409);
+    }
+    let code, t;
+    for (let i = 0; i < 5; i++) {
+      code = genCode();
+      try {
+        await client.query("SAVEPOINT sp");
+        t = await client.query("INSERT INTO teams (name, code) VALUES ($1, $2) RETURNING id, name, code", [name, code]);
+        break;
+      } catch (e) {
+        await client.query("ROLLBACK TO SAVEPOINT sp");
+        if (i === 4) throw e;
+      }
+    }
+    await client.query("UPDATE users SET team_id = $1 WHERE id = $2", [t.rows[0].id, user.id]);
+    await client.query("COMMIT");
+    return json({ name: t.rows[0].name, code: t.rows[0].code });
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    if (String(e.message).includes("teams_name_lower_idx")) return fail("اسم الفريق مستخدم، اختر اسمًا آخر", 409);
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+async function teamInfo(code) {
+  const rows = await db().sql`SELECT id, name FROM teams WHERE code = ${String(code).toUpperCase()}`;
+  if (!rows.length) return fail("لم يتم العثور على فريق بهذا الرمز", 404);
+  const [m] = await db().sql`SELECT COUNT(*)::int AS n FROM users WHERE team_id = ${rows[0].id}`;
+  return json({ name: rows[0].name, members: m.n, full: m.n >= 2 });
+}
+
+async function joinTeam(code, user) {
+  const settings = await getSettings();
+  if (!settings.registrationOpen) return fail("التسجيل مغلق حاليًا من قِبل المشرفة");
+  if (user.team_id) return fail("أنت عضو في فريق بالفعل، لا يمكن الانضمام لأكثر من فريق");
+  const client = await db().pool.connect();
+  try {
+    await client.query("BEGIN");
+    const t = await client.query("SELECT id, name FROM teams WHERE code = $1 FOR UPDATE", [String(code).toUpperCase()]);
+    if (!t.rows.length) {
+      await client.query("ROLLBACK");
+      return fail("لم يتم العثور على فريق بهذا الرمز", 404);
+    }
+    const u = await client.query("SELECT team_id FROM users WHERE id = $1 FOR UPDATE", [user.id]);
+    if (u.rows[0].team_id) {
+      await client.query("ROLLBACK");
+      return fail("أنت عضو في فريق بالفعل");
+    }
+    const m = await client.query("SELECT COUNT(*)::int AS n FROM users WHERE team_id = $1", [t.rows[0].id]);
+    if (m.rows[0].n >= 2) {
+      await client.query("ROLLBACK");
+      return fail("هذا الفريق مكتمل (عضوان)، لا يمكن الانضمام إليه");
+    }
+    await client.query("UPDATE users SET team_id = $1 WHERE id = $2", [t.rows[0].id, user.id]);
+    await client.query("COMMIT");
+    return json({ name: t.rows[0].name, members: m.rows[0].n + 1, full: m.rows[0].n + 1 >= 2 });
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+async function checkin(req, user) {
+  const settings = await getSettings();
+  if (!user.team_id) return fail("انضم إلى فريق أولًا");
+  if (settings.phase === "before") return fail(`لم يبدأ التحدي بعد، يبدأ في ${settings.startDate}`);
+  if (settings.phase === "after") return fail("انتهى التحدي، بارك الله في جهودكم");
+  let { day } = await body(req);
+  day = day ? parseInt(day, 10) : settings.dayIndex;
+  if (!Number.isInteger(day) || day < 1 || day > settings.dayIndex) return fail("يوم غير صالح");
+  if (day !== settings.dayIndex && !settings.allowMakeup) return fail("التعويض عن الأيام السابقة غير مفعّل حاليًا");
+  const res = await db().sql`
+    INSERT INTO readings (user_id, day) VALUES (${user.id}, ${day}) ON CONFLICT DO NOTHING RETURNING day`;
+  if (!res.length) return fail("سُجّل إنجاز هذا اليوم مسبقًا ✓", 409);
+  return json({ ok: true, day });
+}
+
+async function undoCheckin(req, user) {
+  const settings = await getSettings();
+  const { day } = await body(req);
+  const d = parseInt(day, 10);
+  if (!settings.dayIndex || d !== settings.dayIndex)
+    return fail("يمكن التراجع عن تسجيل اليوم الحالي فقط، وللتصحيح الأقدم تواصل مع المشرفة");
+  await db().sql`DELETE FROM readings WHERE user_id = ${user.id} AND day = ${d}`;
+  return json({ ok: true });
+}
+
+async function leaderboardRows() {
+  return await db().sql`
+    SELECT t.id, t.name,
+      COALESCE((SELECT COUNT(*) FROM readings r JOIN users u ON u.id = r.user_id WHERE u.team_id = t.id), 0)::int AS total,
+      t.created_at
+    FROM teams t`.then((rows) => {
+    rows.sort((a, b) => b.total - a.total || new Date(a.created_at) - new Date(b.created_at));
+    let rank = 0, prev = null;
+    rows.forEach((r, i) => {
+      if (r.total !== prev) rank = i + 1;
+      prev = r.total;
+      r.rank = rank;
+    });
+    return rows;
+  });
+}
+
+async function leaderboard() {
+  const settings = await getSettings();
+  const rows = await leaderboardRows();
+  const [p] = await db().sql`SELECT COUNT(*)::int AS n FROM users WHERE team_id IS NOT NULL`;
+  return json({
+    teams: rows.map((r) => ({ rank: r.rank, name: r.name, total: r.total })),
+    stats: { teams: rows.length, pages: rows.reduce((a, r) => a + r.total, 0), participants: p.n },
+    settings: {
+      startDate: settings.startDate, endDate: settings.endDate, totalDays: settings.totalDays,
+      teamTarget: settings.teamTarget, dayIndex: settings.dayIndex, phase: settings.phase,
+      daysLeft: settings.daysLeft, registrationOpen: settings.registrationOpen,
+    },
+  });
+}
+
+// ---------- admin ----------
+async function adminOverview() {
+  const settings = await getSettings();
+  const teams = await db().sql`SELECT id, name, code, created_at FROM teams ORDER BY created_at`;
+  const users = await db().sql`SELECT id, username, team_id, created_at FROM users ORDER BY created_at`;
+  const readings = await db().sql`SELECT user_id, day FROM readings ORDER BY day`;
+  const byUser = {};
+  for (const r of readings) (byUser[r.user_id] ||= []).push(r.day);
+  const members = users.map((u) => ({ id: u.id, username: u.username, teamId: u.team_id, days: byUser[u.id] || [] }));
+  return json({
+    settings,
+    teams: teams.map((t) => {
+      const ms = members.filter((m) => m.teamId === t.id);
+      return { id: t.id, name: t.name, code: t.code, members: ms, total: ms.reduce((a, m) => a + m.days.length, 0) };
+    }),
+    loneUsers: members.filter((m) => !m.teamId),
+    stats: { teams: teams.length, users: users.length, participants: members.filter((m) => m.teamId).length, pages: readings.length },
+  });
+}
+
+async function adminSettings(req) {
+  const b = await body(req);
+  const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  const cur = await getSettings();
+  const start = b.startDate ?? cur.startDate;
+  const end = b.endDate ?? cur.endDate;
+  if (!isDate(start) || !isDate(end)) return fail("صيغة التاريخ غير صحيحة");
+  if (dateToNum(end) < dateToNum(start)) return fail("تاريخ النهاية يجب أن يكون بعد البداية");
+  if ((dateToNum(end) - dateToNum(start)) / DAY_MS > 365) return fail("المدة طويلة جدًا");
+  const updates = { start_date: start, end_date: end };
+  if (typeof b.registrationOpen === "boolean") updates.registration_open = b.registrationOpen;
+  if (typeof b.allowMakeup === "boolean") updates.allow_makeup = b.allowMakeup;
+  for (const [k, v] of Object.entries(updates)) {
+    await db().sql`INSERT INTO settings (key, value) VALUES (${k}, ${JSON.stringify(v)}::jsonb)
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+  }
+  return json({ ok: true, settings: await getSettings() });
+}
+
+async function adminReading(req) {
+  const { userId, day, action } = await body(req);
+  const settings = await getSettings();
+  const d = parseInt(day, 10);
+  if (!Number.isInteger(d) || d < 1 || d > settings.totalDays) return fail("يوم غير صالح");
+  if (action === "add") {
+    await db().sql`INSERT INTO readings (user_id, day, edited_by_admin) VALUES (${userId}, ${d}, TRUE) ON CONFLICT DO NOTHING`;
+  } else if (action === "remove") {
+    await db().sql`DELETE FROM readings WHERE user_id = ${userId} AND day = ${d}`;
+  } else return fail("إجراء غير معروف");
+  return json({ ok: true });
+}
+
+async function adminDeleteTeam(id) {
+  const client = await db().pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM readings WHERE user_id IN (SELECT id FROM users WHERE team_id = $1)", [id]);
+    await client.query("UPDATE users SET team_id = NULL WHERE team_id = $1", [id]);
+    await client.query("DELETE FROM teams WHERE id = $1", [id]);
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+  return json({ ok: true });
+}
+
+// ---------- router ----------
+export default async (req) => {
+  try {
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/^\/api/, "").replace(/\/+$/, "") || "/";
+    const m = req.method;
+    const parts = path.split("/").filter(Boolean);
+
+    if (m === "POST" && path === "/register") return await register(req);
+    if (m === "POST" && path === "/login") return await login(req);
+    if (m === "GET" && path === "/leaderboard") return await leaderboard();
+    if (m === "GET" && parts[0] === "teams" && parts[1] && parts.length === 2) return await teamInfo(parts[1]);
+
+    const user = await currentUser(req);
+    if (!user) return fail("يرجى تسجيل الدخول", 401);
+
+    if (m === "GET" && path === "/me") return await me(user);
+    if (m === "POST" && path === "/teams") return await createTeam(req, user);
+    if (m === "POST" && parts[0] === "teams" && parts[2] === "join") return await joinTeam(parts[1], user);
+    if (m === "POST" && path === "/checkin") return await checkin(req, user);
+    if (m === "DELETE" && path === "/checkin") return await undoCheckin(req, user);
+
+    if (parts[0] === "admin") {
+      if (!user.is_admin) return fail("هذه الصفحة للمشرفة فقط", 403);
+      if (m === "GET" && path === "/admin/overview") return await adminOverview();
+      if (m === "POST" && path === "/admin/settings") return await adminSettings(req);
+      if (m === "POST" && path === "/admin/reading") return await adminReading(req);
+      if (m === "DELETE" && parts[1] === "teams" && parts[2]) return await adminDeleteTeam(parseInt(parts[2], 10));
+    }
+    return fail("غير موجود", 404);
+  } catch (e) {
+    console.error(e);
+    return fail("حدث خطأ في الخادم، حاول مرة أخرى", 500);
+  }
+};
+
+export const config = { path: "/api/*" };
