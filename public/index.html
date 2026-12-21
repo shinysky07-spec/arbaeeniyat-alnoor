@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أربعينية النور — أربعون يومًا من الأُنس بالقرآن الكريم</title>
-<meta name="description" content="تحدٍّ جماعي بين الفرق لقراءة سورة البقرة: صفحة واحدة يوميًا لكل مشارك خلال أربعين يومًا.">
+<meta name="description" content="تحدٍّ جماعي بين الفرق: ختم سورة البقرة كاملة كل يوم لكل مشارك خلال أربعين يومًا.">
 <meta name="theme-color" content="#0b4f40">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4f40'/%3E%3Cpath d='M40 14a18 18 0 1 0 10 32A15 15 0 1 1 40 14z' fill='%23d4b25e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -253,12 +253,12 @@ const QUOTES = [
   ["«لا تجعلوا بيوتكم مقابر، إنّ الشيطان ينفر من البيت الذي تُقرأ فيه سورة البقرة»", "رواه مسلم"],
   ["«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه»", "رواه مسلم"],
   ["«أحبّ الأعمال إلى الله أدومها وإن قلّ»", "متفق عليه"],
-  ["صفحة واحدة كل يوم… وبعد أربعين يومًا تكون قد صحبت سورة البقرة كلها بإذن الله", "همسة النور"],
+  ["سورة البقرة كل يوم… أربعون ختمة تملأ بيتك وقلبك نورًا وبركة بإذن الله", "همسة النور"],
   ["«خيركم من تعلّم القرآن وعلّمه»", "رواه البخاري"],
-  ["رفيقك في الفريق ينتظر صفحتك اليوم، فلا تتأخر عليه 🤍", "روح الفريق"],
+  ["فريقك ينتظر ختمتك اليوم، فلا تتأخر عليهم 🤍", "روح الفريق"],
   ["﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾", "سورة المزمل: ٤"],
   ["«من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها»", "رواه الترمذي"],
-  ["القليل الدائم خير من الكثير المنقطع، واصل ولو بصفحة", "همسة النور"],
+  ["الدوام سرّ البركة، فلا يمرّ يومك دون البقرة", "همسة النور"],
 ];
 function quoteOfDay(day) { const q = QUOTES[((day || 1) - 1) % QUOTES.length]; return `<div class="quote">${q[0]}<small>${q[1]}</small></div>`; }
 
@@ -328,7 +328,7 @@ async function pageHome() {
     <div class="card lift">
       <div class="stats" id="homeStats">
         <div class="stat"><b>—</b><span>فريقًا مشاركًا</span></div>
-        <div class="stat"><b>—</b><span>صفحة مقروءة</span></div>
+        <div class="stat"><b>—</b><span>ختمة للبقرة</span></div>
         <div class="stat"><b>—</b><span>يوم متبقٍّ</span></div>
       </div>
     </div>
@@ -340,15 +340,15 @@ async function pageHome() {
     <div class="grid g2 mt2">
       <div class="card">
         <h2 class="section-title">عن التحدي</h2>
-        <p>تحدٍّ جماعي ممتع بين الفرق لقراءة <b>سورة البقرة</b>؛ يتكوّن كل فريق من <b>شخصين</b>، ويقرأ كل مشارك <b>صفحة واحدة يوميًا</b> طوال <b id="homeDays">أربعين</b> يومًا، ليكون هدف الفريق <b id="homeTarget">٨٠</b> صفحة.</p>
+        <p>تحدٍّ جماعي ممتع بين الفرق لقراءة <b>سورة البقرة</b>؛ يضم كل فريق <b>شخصين أو أكثر</b> (حتى <b id="homeMax">١٠</b>)، ويختم كل مشارك <b>سورة البقرة كاملة كل يوم</b> طوال <b id="homeDays">أربعين</b> يومًا، ليكون هدف كل مشارك <b id="homeTarget">٤٠</b> ختمة.</p>
         <p class="hint">🔒 لا تظهر أسماء الأعضاء ولا إنجازاتهم الفردية لأحد؛ يظهر للجميع اسم الفريق ومجموعه وترتيبه فقط.</p>
       </div>
       <div class="card">
         <svg class="book" viewBox="0 0 160 100"><path d="M80 22C60 8 30 8 10 14v74c20-6 50-6 70 8z" fill="#fff" stroke="#0f6b55" stroke-width="3"/><path d="M80 22c20-14 50-14 70-8v74c-20-6-50-6-70 8z" fill="#fffaf0" stroke="#0f6b55" stroke-width="3"/><path d="M80 22v74" stroke="#c9a24a" stroke-width="3"/><g stroke="#c9a24a" stroke-width="2" opacity=".7"><path d="M22 32c16-3 34-3 48 4M22 46c16-3 34-3 48 4M22 60c16-3 34-3 48 4M90 36c14-7 32-7 48-4M90 50c14-7 32-7 48-4M90 64c14-7 32-7 48-4"/></g><path d="M80 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#c9a24a"/></svg>
         <ol class="steps mt">
           <li>أنشئ فريقًا باسم مميز، أو انضم بالرمز.</li>
-          <li>أرسل رابط الدعوة لرفيقك في الفريق.</li>
-          <li>اقرأ صفحتك واضغط «أتممت قراءة صفحة اليوم».</li>
+          <li>أرسل رابط الدعوة لأعضاء فريقك.</li>
+          <li>اختم سورة البقرة واضغط «أتممت ختم البقرة اليوم».</li>
         </ol>
       </div>
     </div>
@@ -357,10 +357,11 @@ async function pageHome() {
     const d = await api("/leaderboard");
     $("#homeStats").innerHTML = `
       <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا مشاركًا</span></div>
-      <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+      <div class="stat"><b>${arNum(d.stats.pages)}</b><span>ختمة للبقرة</span></div>
       <div class="stat"><b>${arNum(d.settings.daysLeft)}</b><span>${d.settings.phase === "before" ? "يومًا (لم يبدأ بعد)" : "يوم متبقٍّ"}</span></div>`;
     $("#homeDays").textContent = arNum(d.settings.totalDays);
-    $("#homeTarget").textContent = arNum(d.settings.teamTarget);
+    $("#homeTarget").textContent = arNum(d.settings.memberTarget);
+    $("#homeMax").textContent = arNum(d.settings.maxTeamSize);
   } catch {}
 }
 
@@ -377,7 +378,7 @@ async function pageCreate(switchMode) {
   if (me.team && !switchMode) return showInvite(me.team, true);
   app.innerHTML = `<div class="wrap mt2"><div class="card" style="max-width:520px;margin:0 auto">
     <h2 class="section-title">أنشئ فريقك</h2>
-    ${me.team ? `<div class="msg info">ستغادر فريقك الحالي «${esc(me.team.name)}» عند إنشاء الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف لأنه لن يبقى فيه أحد" : ""}. صفحاتك المسجلة تبقى معك.</div>` : ""}
+    ${me.team ? `<div class="msg info">ستغادر فريقك الحالي «${esc(me.team.name)}» عند إنشاء الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف لأنه لن يبقى فيه أحد" : ""}. ختماتك المسجلة تبقى معك.</div>` : ""}
     <p class="lead">اختر اسمًا مميزًا لفريقك، وستحصل على رمز ورابط تدعو بهما رفيقك.</p>
     ${!me.settings.registrationOpen ? `<div class="msg info">التسجيل مغلق حاليًا من قِبل المشرفة.</div>` : ""}
     <form id="cf">
@@ -401,18 +402,19 @@ async function pageCreate(switchMode) {
 }
 
 function showInvite(team, existing) {
+  team.full = team.members >= ((meCache && meCache.settings && meCache.settings.maxTeamSize) || 10);
   const link = `${location.origin}/#/join/${team.code}`;
   app.innerHTML = `<div class="wrap mt2"><div class="card center" style="max-width:520px;margin:0 auto">
     <h2 class="section-title" style="justify-content:center">${existing ? "فريقك" : "تمّ إنشاء الفريق 🎉"}</h2>
     <p style="font-family:Amiri;font-size:1.8rem;color:var(--emerald);margin:0">${esc(team.name)}</p>
-    ${team.members >= 2 ? `<div class="msg ok">الفريق مكتمل ✓ — عضوان</div>` : `
-      <p class="lead">أرسل هذا الرمز أو الرابط لرفيقك ليدخل من هاتفه وينضم إليك:</p>
+    ${team.full ? `<div class="msg ok">الفريق مكتمل ✓</div>` : `
+      <p class="lead">${team.members > 1 ? `في الفريق الآن ${arNum(team.members)} أعضاء. ` : ""}أرسل هذا الرمز أو الرابط لمن تريد ضمّه إلى فريقك:</p>
       <div class="code-box">${esc(team.code)}</div>
       <div class="linkrow">
         <button class="btn btn-primary" id="copyLink">📋 نسخ رابط الدعوة</button>
         <button class="btn btn-ghost" id="shareLink">📤 مشاركة</button>
       </div>
-      <a class="btn btn-ghost btn-block mt" href="https://wa.me/?text=${encodeURIComponent(`انضم إلى فريقي «${team.name}» في تحدي أربعينية النور 🌙\nصفحة من سورة البقرة كل يوم\n${link}`)}" target="_blank" rel="noopener">💬 إرسال عبر واتساب</a>`}
+      <a class="btn btn-ghost btn-block mt" href="https://wa.me/?text=${encodeURIComponent(`انضم إلى فريقي «${team.name}» في تحدي أربعينية النور 🌙\nختم سورة البقرة كل يوم\n${link}`)}" target="_blank" rel="noopener">💬 إرسال عبر واتساب</a>`}
     <a class="btn btn-gold btn-block mt" href="#/me">📖 الذهاب إلى لوحتي</a>
     ${existing ? `<div class="linkrow mt"><a class="btn btn-ghost btn-sm" href="#/create/new">➕ إنشاء فريق آخر بدلًا منه</a><a class="btn btn-ghost btn-sm" href="#/join">🔄 الانضمام لفريق آخر</a></div>` : ""}
   </div></div>`;
@@ -443,7 +445,7 @@ async function pageJoin(code) {
     const box = $("#jres"); box.innerHTML = spinner();
     try {
       const t = await api("/teams/" + encodeURIComponent(c));
-      if (t.full) { box.innerHTML = `<div class="msg info mt">فريق «${esc(t.name)}» مكتمل (عضوان)، لا يمكن الانضمام إليه.</div>`; return; }
+      if (t.full) { box.innerHTML = `<div class="msg info mt">فريق «${esc(t.name)}» مكتمل (${arNum(t.max)} أعضاء)، لا يمكن الانضمام إليه.</div>`; return; }
       if (!token) {
         box.innerHTML = `<div class="msg ok mt">وجدنا الفريق: <b>${esc(t.name)}</b> — أنشئ حسابك للانضمام.</div>${authForm(() => pageJoin(c))}`;
         return;
@@ -451,18 +453,18 @@ async function pageJoin(code) {
       const me = meCache || (await refreshMe());
       const sw = !!(me && me.team);
       if (sw && me.team.name === t.name) { box.innerHTML = `<div class="msg ok mt">أنت عضو في فريق «${esc(t.name)}» بالفعل ✓</div>`; return; }
-      box.innerHTML = `${sw ? `<div class="msg info mt">أنت الآن في فريق «${esc(me.team.name)}». عند التأكيد ستغادره وتنتقل إلى الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف فريقك السابق لأنه لن يبقى فيه أحد" : ""}. صفحاتك المسجلة تبقى معك.</div>` : ""}
+      box.innerHTML = `${sw ? `<div class="msg info mt">أنت الآن في فريق «${esc(me.team.name)}». عند التأكيد ستغادره وتنتقل إلى الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف فريقك السابق لأنه لن يبقى فيه أحد" : ""}. ختماتك المسجلة تبقى معك.</div>` : ""}
         <div class="card mt center" style="box-shadow:none;background:var(--mint-2)">
         <div class="hint">هل هذا فريقك؟</div>
         <p style="font-family:Amiri;font-size:1.8rem;color:var(--emerald);margin:4px 0">${esc(t.name)}</p>
-        <div class="hint">عدد الأعضاء الحالي: ${arNum(t.members)} من ٢</div>
+        <div class="hint">عدد الأعضاء الحالي: ${arNum(t.members)} من ${arNum(t.max)}</div>
         <button class="btn btn-gold btn-block mt" id="confirmJoin">${sw ? "🔄 مغادرة فريقي والانضمام" : "✅ تأكيد الانضمام"}</button></div>`;
       $("#confirmJoin").onclick = async (e) => {
         e.target.disabled = true;
         try {
           const r = await api(`/teams/${encodeURIComponent(c)}/join`, { method: "POST", body: { switch: sw } });
           await refreshMe();
-          box.innerHTML = `<div class="msg ok mt">${r.full ? `🎉 اكتمل فريق «${esc(r.name)}»! أصبحتما عضوين، ابدآ رحلة النور.` : `انضممت إلى «${esc(r.name)}».`}</div>
+          box.innerHTML = `<div class="msg ok mt">🎉 انضممت إلى فريق «${esc(r.name)}»، وأصبح عدد أعضائه ${arNum(r.members)}. ابدؤوا رحلة النور!</div>
             <a class="btn btn-gold btn-block" href="#/me">📖 الذهاب إلى لوحتي</a>`;
           celebrate();
         } catch (err) { box.innerHTML = `<div class="msg err mt">${esc(err.message)}</div>`; }
@@ -505,9 +507,9 @@ function renderMe(me, quiet) {
   let action = "";
   if (s.phase === "before") action = `<div class="msg info center">يبدأ التحدي بإذن الله في ${esc(s.startDate)} — استعدّ 🌙</div>`;
   else if (s.phase === "after") action = `<div class="msg ok center">انتهى التحدي، تقبّل الله منكم 🤍</div>`;
-  else if (me.doneToday) action = `<div class="done-badge">✅ أتممت صفحة اليوم ${arNum(s.dayIndex)} — بارك الله فيك</div>
+  else if (me.doneToday) action = `<div class="done-badge">✅ أتممت ختم البقرة في اليوم ${arNum(s.dayIndex)} — بارك الله فيك</div>
       <div class="center mt"><button class="btn btn-ghost btn-sm" id="undoBtn">↩︎ تراجع (سجّلتها بالخطأ)</button></div>`;
-  else action = `<button class="btn btn-gold read-btn" id="readBtn">📖 أتممت قراءة صفحة اليوم</button>
+  else action = `<button class="btn btn-gold read-btn" id="readBtn">📖 أتممت ختم سورة البقرة اليوم</button>
       <p class="hint center">اليوم ${arNum(s.dayIndex)} من ${arNum(s.totalDays)}</p>`;
 
   let cells = "";
@@ -520,15 +522,15 @@ function renderMe(me, quiet) {
     if (d === cur) cls += " today";
     cells += `<div class="${cls}" data-d="${d}" title="اليوم ${d}">${arNum(d)}</div>`;
   }
-  const teamPct = Math.round((t.total / s.teamTarget) * 100);
+  const teamPct = Math.round((t.total / t.target) * 100);
   app.innerHTML = `<div class="wrap mt2">
     <div class="card dash-head">
       <div class="hint">فريقك</div>
       <p class="tn">${esc(t.name)}</p>
-      <div class="hint">${t.members >= 2 ? "الفريق مكتمل ✓" : `بانتظار انضمام رفيقك — <a href="#/invite">رابط الدعوة</a>`}</div>
+      <div class="hint">عدد الأعضاء: ${arNum(t.members)} من ${arNum(s.maxTeamSize)}${t.members < s.maxTeamSize ? ` — <a href="#/invite">رابط الدعوة</a>` : " ✓"}</div>
       <div class="grid g2 mt">
-        <div>${ring(me.myTotal, s.totalDays, "صفحاتي")}<span class="private">🔒 مؤشرك الشخصي لا يراه سواك</span></div>
-        <div>${ring(t.total, s.teamTarget, "صفحات الفريق")}<span class="private">${arNum(teamPct)}٪ من هدف ${arNum(s.teamTarget)} صفحة</span></div>
+        <div>${ring(me.myTotal, s.totalDays, "ختماتي")}<span class="private">🔒 مؤشرك الشخصي لا يراه سواك</span></div>
+        <div>${ring(t.total, t.target, "ختمات الفريق")}<span class="private">${arNum(teamPct)}٪ من هدف ${arNum(t.target)} ختمة</span></div>
       </div>
       <div class="mt">${action}</div>
     </div>
@@ -537,13 +539,13 @@ function renderMe(me, quiet) {
         <div class="kv"><span>اليوم الحالي</span><b>${s.dayIndex ? arNum(s.dayIndex) + " / " + arNum(s.totalDays) : "—"}</b></div>
         <div class="kv"><span>الأيام المتبقية</span><b>${arNum(s.daysLeft)}</b></div>
         <div class="kv"><span>ترتيب فريقك</span><b>${t.rank ? arNum(t.rank) + " من " + arNum(t.teamsCount) : "—"}</b></div>
-        <div class="kv"><span>مجموع إنجاز الفريق</span><b>${arNum(t.total)} صفحة</b></div>
+        <div class="kv"><span>مجموع إنجاز الفريق</span><b>${arNum(t.total)} ختمة</b></div>
       </div>
       <div>${quoteOfDay(s.dayIndex || 1)}</div>
     </div>
     <div class="card mt">
       <h3 class="section-title" style="font-size:1.35rem">عدّاد الأيام الأربعين</h3>
-      ${s.allowMakeup && s.phase === "running" ? `<p class="hint">التعويض مفعّل: اضغط على يوم سابق (باللون الذهبي) لتسجيل صفحة فاتتك.</p>` : ""}
+      ${s.allowMakeup && s.phase === "running" ? `<p class="hint">التعويض مفعّل: اضغط على يوم سابق (باللون الذهبي) لتسجيل ختمة فاتتك.</p>` : ""}
       <div class="days" id="days">${cells}</div>
     </div>
     <div class="center mt">
@@ -553,27 +555,27 @@ function renderMe(me, quiet) {
   </div>`;
   $("#leaveBtn").onclick = async () => {
     const lone = t.members <= 1;
-    if (!confirm(`هل تريد مغادرة فريق «${t.name}»؟\n${lone ? "سيُحذف الفريق تلقائيًا لأنه لن يبقى فيه أحد.\n" : ""}صفحاتك المسجلة تبقى معك، وبعدها يمكنك إنشاء فريق جديد أو الانضمام لفريق آخر.`)) return;
+    if (!confirm(`هل تريد مغادرة فريق «${t.name}»؟\n${lone ? "سيُحذف الفريق تلقائيًا لأنه لن يبقى فيه أحد.\n" : ""}ختماتك المسجلة تبقى معك، وبعدها يمكنك إنشاء فريق جديد أو الانضمام لفريق آخر.`)) return;
     try { const r = await api("/teams/leave", { method: "POST" }); toast(r.teamDeleted ? "غادرت الفريق وحُذف لعدم وجود أعضاء" : "غادرت الفريق"); renderMe(await refreshMe()); }
     catch (e) { toast(e.message); }
   };
   const rb = $("#readBtn");
   if (rb) rb.onclick = async () => {
     rb.disabled = true;
-    try { await api("/checkin", { method: "POST", body: {} }); celebrate(); toast("تقبّل الله منك 🤍 سُجّلت صفحة اليوم"); renderMe(await refreshMe()); }
+    try { await api("/checkin", { method: "POST", body: {} }); celebrate(); toast("تقبّل الله منك 🤍 سُجّلت ختمة اليوم"); renderMe(await refreshMe()); }
     catch (e) { toast(e.message); rb.disabled = false; renderMe(await refreshMe()); }
   };
   const ub = $("#undoBtn");
   if (ub) ub.onclick = async () => {
-    if (!confirm("هل تريد إلغاء تسجيل صفحة اليوم؟")) return;
+    if (!confirm("هل تريد إلغاء تسجيل ختمة اليوم؟")) return;
     try { await api("/checkin", { method: "DELETE", body: { day: s.dayIndex } }); toast("تم التراجع"); renderMe(await refreshMe()); }
     catch (e) { toast(e.message); }
   };
   $("#days").onclick = async (e) => {
     const c = e.target.closest(".day.can"); if (!c) return;
     const d = +c.dataset.d;
-    if (!confirm(`تسجيل صفحة تعويضية عن اليوم ${d}؟`)) return;
-    try { await api("/checkin", { method: "POST", body: { day: d } }); toast("سُجّلت صفحة التعويض ✓"); renderMe(await refreshMe()); }
+    if (!confirm(`تسجيل ختمة تعويضية عن اليوم ${d}؟`)) return;
+    try { await api("/checkin", { method: "POST", body: { day: d } }); toast("سُجّلت ختمة التعويض ✓"); renderMe(await refreshMe()); }
     catch (er) { toast(er.message); }
   };
 }
@@ -592,7 +594,7 @@ async function pageBoard() {
         <h2 class="section-title" style="margin:0">لوحة المنافسة</h2>
         <span class="live">تحديث مباشر</span>
       </div>
-      <p class="lead" id="boardMeta">ترتيب الفرق حسب مجموع الصفحات المنجزة.</p>
+      <p class="lead" id="boardMeta">ترتيب الفرق حسب مجموع ختمات سورة البقرة.</p>
       <div class="stats" id="boardStats"></div>
     </div>
     <input class="search" type="text" id="bsearch" placeholder="🔍 ابحث عن اسم فريق…" value="${esc(boardFilter)}" style="margin-top:14px">
@@ -612,21 +614,21 @@ function drawBoard() {
   const d = boardData, s = d.settings;
   $("#boardStats").innerHTML = `
     <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا</span></div>
-    <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+    <div class="stat"><b>${arNum(d.stats.pages)}</b><span>ختمة للبقرة</span></div>
     <div class="stat"><b>${s.dayIndex ? arNum(s.dayIndex) : "—"}</b><span>${s.phase === "before" ? "لم يبدأ بعد" : s.phase === "after" ? "انتهى التحدي" : "اليوم من " + arNum(s.totalDays)}</span></div>`;
-  $("#boardMeta").textContent = `الهدف لكل فريق: ${arNum(s.teamTarget)} صفحة خلال ${arNum(s.totalDays)} يومًا.`;
+  $("#boardMeta").textContent = `الهدف: ختمة كاملة لسورة البقرة يوميًا لكل عضو، خلال ${arNum(s.totalDays)} يومًا.`;
   const mine = meCache && meCache.team ? meCache.team.name : null;
   const q = boardFilter.trim();
   const list = d.teams.filter((t) => !q || t.name.includes(q));
   if (!d.teams.length) { b.innerHTML = `<div class="card center"><p class="lead">لا توجد فرق بعد، كن أول المتسابقين!</p><a class="btn btn-gold" href="#/create">✨ أنشئ فريقك</a></div>`; return; }
   if (!list.length) { b.innerHTML = `<div class="msg info">لا يوجد فريق بهذا الاسم.</div>`; return; }
   b.innerHTML = list.map((t) => {
-    const pct = Math.min(100, Math.round((t.total / s.teamTarget) * 100));
+    const pct = Math.min(100, Math.round((t.total / t.target) * 100));
     return `<div class="row ${t.name === mine ? "mine" : ""}">
       <div class="rank ${t.rank <= 3 ? "r" + t.rank : ""}">${t.rank <= 3 ? ["🥇", "🥈", "🥉"][t.rank - 1] : arNum(t.rank)}</div>
       <div style="min-width:0"><div class="tname">${esc(t.name)}${t.name === mine ? ' <span class="hint">(فريقك)</span>' : ""}</div>
         <div class="bar"><i style="width:${pct}%"></i></div><div class="pct">${arNum(pct)}٪ من الهدف</div></div>
-      <div class="pages"><b>${arNum(t.total)}</b><span>صفحة</span></div></div>`;
+      <div class="pages"><b>${arNum(t.total)}</b><span>ختمة</span></div></div>`;
   }).join("");
 }
 
@@ -646,7 +648,7 @@ async function pageAdmin() {
       <div class="stats mt">
         <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا</span></div>
         <div class="stat"><b>${arNum(d.stats.participants)}</b><span>مشاركًا في فرق</span></div>
-        <div class="stat"><b>${arNum(d.stats.pages)}</b><span>صفحة مقروءة</span></div>
+        <div class="stat"><b>${arNum(d.stats.pages)}</b><span>ختمة للبقرة</span></div>
       </div>
     </div>
     <div class="card mt">
@@ -657,8 +659,11 @@ async function pageAdmin() {
           <div><label>تاريخ النهاية</label><input type="date" name="end" value="${esc(s.endDate)}" required></div>
         </div>
         <p class="hint">المدة الحالية: ${arNum(s.totalDays)} يومًا — اليوم (بتوقيت مسقط): ${esc(s.today)}${s.dayIndex ? ` — اليوم ${arNum(s.dayIndex)} من التحدي` : ""}</p>
+        <label>الحد الأقصى لعدد أعضاء الفريق</label>
+        <input type="text" inputmode="numeric" name="max" value="${esc(s.maxTeamSize)}" style="max-width:140px">
+        <p class="hint">من ٢ إلى ٥٠ عضوًا. الفرق الحالية لا تتأثر إن خفّضت العدد.</p>
         <div class="switch"><span><b>التسجيل مفتوح</b><br><span class="hint">إنشاء الفرق والانضمام إليها</span></span><input type="checkbox" name="reg" ${s.registrationOpen ? "checked" : ""}></div>
-        <div class="switch"><span><b>السماح بالتعويض</b><br><span class="hint">تسجيل صفحة عن يوم سابق فات المشارك (صفحة واحدة لكل يوم)</span></span><input type="checkbox" name="mk" ${s.allowMakeup ? "checked" : ""}></div>
+        <div class="switch"><span><b>السماح بالتعويض</b><br><span class="hint">تسجيل ختمة عن يوم سابق فات المشارك (ختمة واحدة لكل يوم)</span></span><input type="checkbox" name="mk" ${s.allowMakeup ? "checked" : ""}></div>
         <button class="btn btn-primary mt">💾 حفظ الإعدادات</button>
       </form>
     </div>
@@ -673,7 +678,7 @@ async function pageAdmin() {
   $("#sf").onsubmit = async (e) => {
     e.preventDefault(); const f = e.target;
     try {
-      await api("/admin/settings", { method: "POST", body: { startDate: f.start.value, endDate: f.end.value, registrationOpen: f.reg.checked, allowMakeup: f.mk.checked } });
+      await api("/admin/settings", { method: "POST", body: { startDate: f.start.value, endDate: f.end.value, registrationOpen: f.reg.checked, allowMakeup: f.mk.checked, maxTeamSize: f.max.value.replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)) } });
       toast("تم حفظ الإعدادات ✓"); pageAdmin();
     } catch (er) { toast(er.message); }
   };
@@ -682,8 +687,8 @@ async function pageAdmin() {
     const list = d.teams.filter((t) => !q || t.name.toLowerCase().includes(q) || t.members.some((m) => m.username.toLowerCase().includes(q)));
     $("#ateams").innerHTML = list.length ? list.map((t) => `
       <details class="team" ${q ? "open" : ""}>
-        <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span style="display:flex;gap:8px;align-items:center">${arNum(t.total)} صفحة · ${arNum(t.members.length)}/٢ <button type="button" class="btn btn-danger btn-sm" data-del="${t.id}" data-name="${esc(t.name)}" title="حذف الفريق">🗑 حذف</button></span></summary>
-        ${t.members.map((m) => `<div class="mt"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} صفحة</span>
+        <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span style="display:flex;gap:8px;align-items:center">${arNum(t.total)} ختمة · ${arNum(t.members.length)}/${arNum(s.maxTeamSize)} <button type="button" class="btn btn-danger btn-sm" data-del="${t.id}" data-name="${esc(t.name)}" title="حذف الفريق">🗑 حذف</button></span></summary>
+        ${t.members.map((m) => `<div class="mt"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} ختمة</span>
           <div class="chips">${Array.from({ length: s.totalDays }, (_, i) => i + 1).map((day) => `<span class="chip ${m.days.includes(day) ? "on" : ""}" data-u="${m.id}" data-d="${day}">${day}</span>`).join("")}</div></div>`).join("")}
         <button class="btn btn-danger btn-sm mt" data-del="${t.id}" data-name="${esc(t.name)}">🗑 حذف الفريق</button>
       </details>`).join("") : `<p class="hint">لا توجد نتائج.</p>`;
