@@ -369,14 +369,15 @@ function needAuthPage(title, intro, after) {
     <h2 class="section-title">${title}</h2>${authForm(after, intro)}</div></div>`;
 }
 
-async function pageCreate() {
+async function pageCreate(switchMode) {
   if (!token) return needAuthPage("أنشئ فريقك", "أنشئ حسابًا بسيطًا أولًا لحفظ إنجازك بأمان على أي جهاز.", () => pageCreate());
   app.innerHTML = `<div class="wrap mt2">${spinner()}</div>`;
   const me = meCache || (await refreshMe());
   if (!me) return needAuthPage("أنشئ فريقك", "سجّل الدخول للمتابعة.", () => pageCreate());
-  if (me.team) return showInvite(me.team, true);
+  if (me.team && !switchMode) return showInvite(me.team, true);
   app.innerHTML = `<div class="wrap mt2"><div class="card" style="max-width:520px;margin:0 auto">
     <h2 class="section-title">أنشئ فريقك</h2>
+    ${me.team ? `<div class="msg info">ستغادر فريقك الحالي «${esc(me.team.name)}» عند إنشاء الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف لأنه لن يبقى فيه أحد" : ""}. صفحاتك المسجلة تبقى معك.</div>` : ""}
     <p class="lead">اختر اسمًا مميزًا لفريقك، وستحصل على رمز ورابط تدعو بهما رفيقك.</p>
     ${!me.settings.registrationOpen ? `<div class="msg info">التسجيل مغلق حاليًا من قِبل المشرفة.</div>` : ""}
     <form id="cf">
@@ -391,7 +392,7 @@ async function pageCreate() {
     e.preventDefault();
     const b = e.target.querySelector("button"); b.disabled = true;
     try {
-      const t = await api("/teams", { method: "POST", body: { name: e.target.n.value } });
+      const t = await api("/teams", { method: "POST", body: { name: e.target.n.value, switch: !!switchMode } });
       await refreshMe();
       showInvite({ ...t, members: 1 }, false);
       celebrate();
@@ -413,6 +414,7 @@ function showInvite(team, existing) {
       </div>
       <a class="btn btn-ghost btn-block mt" href="https://wa.me/?text=${encodeURIComponent(`انضم إلى فريقي «${team.name}» في تحدي أربعينية النور 🌙\nصفحة من سورة البقرة كل يوم\n${link}`)}" target="_blank" rel="noopener">💬 إرسال عبر واتساب</a>`}
     <a class="btn btn-gold btn-block mt" href="#/me">📖 الذهاب إلى لوحتي</a>
+    ${existing ? `<div class="linkrow mt"><a class="btn btn-ghost btn-sm" href="#/create/new">➕ إنشاء فريق آخر بدلًا منه</a><a class="btn btn-ghost btn-sm" href="#/join">🔄 الانضمام لفريق آخر</a></div>` : ""}
   </div></div>`;
   const c = $("#copyLink");
   if (c) c.onclick = async () => {
@@ -447,16 +449,18 @@ async function pageJoin(code) {
         return;
       }
       const me = meCache || (await refreshMe());
-      if (me && me.team) { box.innerHTML = `<div class="msg info mt">أنت عضو في فريق «${esc(me.team.name)}» بالفعل، ولا يمكن الانضمام لأكثر من فريق.</div>`; return; }
-      box.innerHTML = `<div class="card mt center" style="box-shadow:none;background:var(--mint-2)">
+      const sw = !!(me && me.team);
+      if (sw && me.team.name === t.name) { box.innerHTML = `<div class="msg ok mt">أنت عضو في فريق «${esc(t.name)}» بالفعل ✓</div>`; return; }
+      box.innerHTML = `${sw ? `<div class="msg info mt">أنت الآن في فريق «${esc(me.team.name)}». عند التأكيد ستغادره وتنتقل إلى الفريق الجديد${me.team.members <= 1 ? "، وسيُحذف فريقك السابق لأنه لن يبقى فيه أحد" : ""}. صفحاتك المسجلة تبقى معك.</div>` : ""}
+        <div class="card mt center" style="box-shadow:none;background:var(--mint-2)">
         <div class="hint">هل هذا فريقك؟</div>
         <p style="font-family:Amiri;font-size:1.8rem;color:var(--emerald);margin:4px 0">${esc(t.name)}</p>
         <div class="hint">عدد الأعضاء الحالي: ${arNum(t.members)} من ٢</div>
-        <button class="btn btn-gold btn-block mt" id="confirmJoin">✅ تأكيد الانضمام</button></div>`;
+        <button class="btn btn-gold btn-block mt" id="confirmJoin">${sw ? "🔄 مغادرة فريقي والانضمام" : "✅ تأكيد الانضمام"}</button></div>`;
       $("#confirmJoin").onclick = async (e) => {
         e.target.disabled = true;
         try {
-          const r = await api(`/teams/${encodeURIComponent(c)}/join`, { method: "POST" });
+          const r = await api(`/teams/${encodeURIComponent(c)}/join`, { method: "POST", body: { switch: sw } });
           await refreshMe();
           box.innerHTML = `<div class="msg ok mt">${r.full ? `🎉 اكتمل فريق «${esc(r.name)}»! أصبحتما عضوين، ابدآ رحلة النور.` : `انضممت إلى «${esc(r.name)}».`}</div>
             <a class="btn btn-gold btn-block" href="#/me">📖 الذهاب إلى لوحتي</a>`;
@@ -542,8 +546,17 @@ function renderMe(me, quiet) {
       ${s.allowMakeup && s.phase === "running" ? `<p class="hint">التعويض مفعّل: اضغط على يوم سابق (باللون الذهبي) لتسجيل صفحة فاتتك.</p>` : ""}
       <div class="days" id="days">${cells}</div>
     </div>
-    <div class="center mt"><button class="btn btn-ghost btn-sm" onclick="logout()">تسجيل الخروج (${esc(me.user.username)})</button></div>
+    <div class="center mt">
+      <button class="btn btn-ghost btn-sm" id="leaveBtn">🔄 تغيير الفريق أو مغادرته</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">تسجيل الخروج (${esc(me.user.username)})</button>
+    </div>
   </div>`;
+  $("#leaveBtn").onclick = async () => {
+    const lone = t.members <= 1;
+    if (!confirm(`هل تريد مغادرة فريق «${t.name}»؟\n${lone ? "سيُحذف الفريق تلقائيًا لأنه لن يبقى فيه أحد.\n" : ""}صفحاتك المسجلة تبقى معك، وبعدها يمكنك إنشاء فريق جديد أو الانضمام لفريق آخر.`)) return;
+    try { const r = await api("/teams/leave", { method: "POST" }); toast(r.teamDeleted ? "غادرت الفريق وحُذف لعدم وجود أعضاء" : "غادرت الفريق"); renderMe(await refreshMe()); }
+    catch (e) { toast(e.message); }
+  };
   const rb = $("#readBtn");
   if (rb) rb.onclick = async () => {
     rb.disabled = true;
@@ -728,7 +741,7 @@ function route() {
   const [r, arg] = h.split("/");
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.r === (r || "home")));
   window.scrollTo(0, 0);
-  ({ "": pageHome, create: pageCreate, join: () => pageJoin(arg), me: pageMe, board: pageBoard, admin: pageAdmin, invite: pageInvite }[r] || pageHome)();
+  ({ "": pageHome, create: () => pageCreate(arg === "new"), join: () => pageJoin(arg), me: pageMe, board: pageBoard, admin: pageAdmin, invite: pageInvite }[r] || pageHome)();
 }
 window.addEventListener("hashchange", route);
 if (token) refreshMe();
