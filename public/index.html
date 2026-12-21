@@ -682,7 +682,7 @@ async function pageAdmin() {
     const list = d.teams.filter((t) => !q || t.name.toLowerCase().includes(q) || t.members.some((m) => m.username.toLowerCase().includes(q)));
     $("#ateams").innerHTML = list.length ? list.map((t) => `
       <details class="team" ${q ? "open" : ""}>
-        <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span>${arNum(t.total)} صفحة · ${arNum(t.members.length)}/٢</span></summary>
+        <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span style="display:flex;gap:8px;align-items:center">${arNum(t.total)} صفحة · ${arNum(t.members.length)}/٢ <button type="button" class="btn btn-danger btn-sm" data-del="${t.id}" data-name="${esc(t.name)}" title="حذف الفريق">🗑 حذف</button></span></summary>
         ${t.members.map((m) => `<div class="mt"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} صفحة</span>
           <div class="chips">${Array.from({ length: s.totalDays }, (_, i) => i + 1).map((day) => `<span class="chip ${m.days.includes(day) ? "on" : ""}" data-u="${m.id}" data-d="${day}">${day}</span>`).join("")}</div></div>`).join("")}
         <button class="btn btn-danger btn-sm mt" data-del="${t.id}" data-name="${esc(t.name)}">🗑 حذف الفريق</button>
@@ -706,6 +706,7 @@ async function pageAdmin() {
     }
     const del = e.target.closest("[data-del]");
     if (del) {
+      e.preventDefault();
       if (!confirm(`حذف فريق «${del.dataset.name}» نهائيًا مع إنجازات أعضائه؟ لا يمكن التراجع.`)) return;
       try { await api("/admin/teams/" + del.dataset.del, { method: "DELETE" }); toast("تم حذف الفريق"); pageAdmin(); }
       catch (er) { toast(er.message); }
