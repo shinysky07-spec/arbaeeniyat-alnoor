@@ -149,6 +149,8 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}
 th,td{padding:9px 6px;border-bottom:1px solid #efe6cf;text-align:right;vertical-align:top}
 th{color:var(--emerald);font-size:.85rem}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.member-chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--mint-2);border:1px solid var(--mint);color:var(--emerald);font-weight:700;font-size:.92rem}
+.member-chip.me{background:var(--gold-soft);border-color:var(--gold-2);color:#6b5217}
 .chip{width:28px;height:28px;border-radius:7px;font-size:.72rem;display:grid;place-items:center;cursor:pointer;background:#f4f0e4;color:#9a927c;border:1px solid #e9e1ca}
 .chip.on{background:var(--emerald-3);color:#fff;border-color:var(--emerald-3)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed #eadfc4}
@@ -542,6 +544,11 @@ function renderMe(me, quiet) {
         <div class="kv"><span>مجموع إنجاز الفريق</span><b>${arNum(t.total)} ختمة</b></div>
       </div>
       <div>${quoteOfDay(s.dayIndex || 1)}</div>
+    </div>
+    <div class="card mt">
+      <h3 class="section-title" style="font-size:1.35rem">أعضاء فريقك</h3>
+      <div class="chips" style="gap:8px">${(t.memberNames || []).map((n) => `<span class="member-chip${n === me.user.username ? " me" : ""}">👤 ${esc(n)}${n === me.user.username ? " (أنت)" : ""}</span>`).join("")}</div>
+      <p class="private mt">🔒 تظهر الأسماء لأعضاء الفريق فقط، ولا يظهر إنجاز كل عضو، بل مجموع الفريق.</p>
     </div>
     <div class="card mt">
       <h3 class="section-title" style="font-size:1.35rem">عدّاد الأيام الأربعين</h3>
