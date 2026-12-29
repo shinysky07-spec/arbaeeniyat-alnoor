@@ -92,6 +92,7 @@ input:focus{border-color:var(--emerald-3);box-shadow:0 0 0 4px rgba(19,133,106,.
 
 .tabs{display:flex;background:var(--mint-2);border-radius:12px;padding:4px;margin-bottom:6px}
 .tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer;font-size:1rem}
+.tabs button:disabled{opacity:.45}
 .tabs button.on{background:#fff;color:var(--emerald);box-shadow:0 2px 8px rgba(0,0,0,.06)}
 
 .code-box{direction:ltr;text-align:center;font-size:2.2rem;font-weight:800;letter-spacing:.3em;color:var(--emerald);background:var(--gold-soft);border:2px dashed var(--gold);border-radius:14px;padding:12px;margin:10px 0}
@@ -540,8 +541,10 @@ function renderMe(me, quiet) {
       <div class="card">
         <div class="kv"><span>اليوم الحالي</span><b>${s.dayIndex ? arNum(s.dayIndex) + " / " + arNum(s.totalDays) : "—"}</b></div>
         <div class="kv"><span>الأيام المتبقية</span><b>${arNum(s.daysLeft)}</b></div>
-        <div class="kv"><span>ترتيب فريقك</span><b>${t.rank ? arNum(t.rank) + " من " + arNum(t.teamsCount) : "—"}</b></div>
-        <div class="kv"><span>مجموع إنجاز الفريق</span><b>${arNum(t.total)} ختمة</b></div>
+        <div class="kv"><span>ترتيب فريقك الكلي</span><b>${t.rank ? arNum(t.rank) + " من " + arNum(t.teamsCount) : "—"}</b></div>
+        <div class="kv"><span>ختمات الفريق اليوم</span><b>${arNum(t.today || 0)} من ${arNum(t.members)}</b></div>
+        <div class="kv"><span>ترتيب فريقك اليوم</span><b>${s.dayIndex && t.todayRank ? arNum(t.todayRank) + " من " + arNum(t.teamsCount) : "—"}</b></div>
+        <div class="kv"><span>مجموع ختمات الفريق الكلي</span><b>${arNum(t.total)} ختمة</b></div>
       </div>
       <div>${quoteOfDay(s.dayIndex || 1)}</div>
     </div>
@@ -594,6 +597,7 @@ async function pageInvite() {
 }
 
 let boardFilter = "";
+let boardMode = "today";
 async function pageBoard() {
   app.innerHTML = `<div class="wrap mt2">
     <div class="card">
@@ -601,13 +605,18 @@ async function pageBoard() {
         <h2 class="section-title" style="margin:0">لوحة المنافسة</h2>
         <span class="live">تحديث مباشر</span>
       </div>
-      <p class="lead" id="boardMeta">ترتيب الفرق حسب مجموع ختمات سورة البقرة.</p>
+      <p class="lead" id="boardMeta"></p>
       <div class="stats" id="boardStats"></div>
     </div>
-    <input class="search" type="text" id="bsearch" placeholder="🔍 ابحث عن اسم فريق…" value="${esc(boardFilter)}" style="margin-top:14px">
+    <div class="tabs mt" id="boardTabs">
+      <button type="button" data-m="today">☀️ منافسة اليوم</button>
+      <button type="button" data-m="total">🏆 المجموع الكلي</button>
+    </div>
+    <input class="search" type="text" id="bsearch" placeholder="🔍 ابحث عن اسم فريق…" value="${esc(boardFilter)}">
     <div class="board" id="board">${spinner()}</div>
   </div>`;
   $("#bsearch").oninput = (e) => { boardFilter = e.target.value; drawBoard(); };
+  $("#boardTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { boardMode = b.dataset.m; drawBoard(); } };
   if (token && !meCache) refreshMe();
   await loadBoard();
   startPoll(loadBoard, 5000);
@@ -619,23 +628,33 @@ async function loadBoard() {
 function drawBoard() {
   const b = $("#board"); if (!b || !boardData) return;
   const d = boardData, s = d.settings;
+  const running = s.phase === "running";
+  const mode = running ? boardMode : "total";
+  document.querySelectorAll("#boardTabs button").forEach((x) => { x.classList.toggle("on", x.dataset.m === mode); x.disabled = !running && x.dataset.m === "today"; });
   $("#boardStats").innerHTML = `
     <div class="stat"><b>${arNum(d.stats.teams)}</b><span>فريقًا</span></div>
-    <div class="stat"><b>${arNum(d.stats.pages)}</b><span>ختمة للبقرة</span></div>
-    <div class="stat"><b>${s.dayIndex ? arNum(s.dayIndex) : "—"}</b><span>${s.phase === "before" ? "لم يبدأ بعد" : s.phase === "after" ? "انتهى التحدي" : "اليوم من " + arNum(s.totalDays)}</span></div>`;
-  $("#boardMeta").textContent = `الهدف: ختمة كاملة لسورة البقرة يوميًا لكل عضو، خلال ${arNum(s.totalDays)} يومًا.`;
+    <div class="stat"><b>${arNum(d.stats.today || 0)}</b><span>ختمة اليوم</span></div>
+    <div class="stat"><b>${arNum(d.stats.pages)}</b><span>ختمة كليًا</span></div>`;
+  $("#boardMeta").textContent = mode === "today"
+    ? `ترتيب الفرق في اليوم ${arNum(s.dayIndex)} من ${arNum(s.totalDays)} حسب ختمات اليوم (الهدف: ختمة لكل عضو).`
+    : `ترتيب الفرق حسب مجموع الختمات منذ بداية التحدي (الهدف: ختمة يوميًا لكل عضو خلال ${arNum(s.totalDays)} يومًا).`;
   const mine = meCache && meCache.team ? meCache.team.name : null;
   const q = boardFilter.trim();
-  const list = d.teams.filter((t) => !q || t.name.includes(q));
+  const sorted = [...d.teams].sort((a, c) => mode === "today" ? a.todayRank - c.todayRank : a.rank - c.rank);
+  const list = sorted.filter((t) => !q || t.name.includes(q));
   if (!d.teams.length) { b.innerHTML = `<div class="card center"><p class="lead">لا توجد فرق بعد، كن أول المتسابقين!</p><a class="btn btn-gold" href="#/create">✨ أنشئ فريقك</a></div>`; return; }
   if (!list.length) { b.innerHTML = `<div class="msg info">لا يوجد فريق بهذا الاسم.</div>`; return; }
   b.innerHTML = list.map((t) => {
-    const pct = Math.min(100, Math.round((t.total / t.target) * 100));
+    const rank = mode === "today" ? t.todayRank : t.rank;
+    const main = mode === "today" ? t.today : t.total;
+    const goal = mode === "today" ? t.members : t.target;
+    const pct = Math.min(100, Math.round((main / goal) * 100));
+    const sub = mode === "today" ? `المجموع الكلي: ${arNum(t.total)} ختمة` : `اليوم: ${arNum(t.today)} ختمة`;
     return `<div class="row ${t.name === mine ? "mine" : ""}">
-      <div class="rank ${t.rank <= 3 ? "r" + t.rank : ""}">${t.rank <= 3 ? ["🥇", "🥈", "🥉"][t.rank - 1] : arNum(t.rank)}</div>
+      <div class="rank ${rank <= 3 ? "r" + rank : ""}">${rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : arNum(rank)}</div>
       <div style="min-width:0"><div class="tname">${esc(t.name)}${t.name === mine ? ' <span class="hint">(فريقك)</span>' : ""}</div>
-        <div class="bar"><i style="width:${pct}%"></i></div><div class="pct">${arNum(pct)}٪ من الهدف</div></div>
-      <div class="pages"><b>${arNum(t.total)}</b><span>ختمة</span></div></div>`;
+        <div class="bar"><i style="width:${pct}%"></i></div><div class="pct">${arNum(pct)}٪ من هدف ${mode === "today" ? "اليوم" : "التحدي"} · ${sub}</div></div>
+      <div class="pages"><b>${arNum(main)}</b><span>${mode === "today" ? "ختمة اليوم" : "ختمة"}</span></div></div>`;
   }).join("");
 }
 
