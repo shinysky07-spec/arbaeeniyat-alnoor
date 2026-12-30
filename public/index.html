@@ -6,6 +6,12 @@
 <title>أربعينية النور — أربعون يومًا من الأُنس بالقرآن الكريم</title>
 <meta name="description" content="تحدٍّ جماعي بين الفرق: ختم سورة البقرة كاملة كل يوم لكل مشارك خلال أربعين يومًا.">
 <meta name="theme-color" content="#0b4f40">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أربعينية النور">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4f40'/%3E%3Cpath d='M40 14a18 18 0 1 0 10 32A15 15 0 1 1 40 14z' fill='%23d4b25e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -340,6 +346,14 @@ async function pageHome() {
       <a class="btn btn-primary" href="#/join">🤝 انضم إلى فريق</a>
       <a class="btn btn-ghost" href="#/board">🏆 عرض لوحة المنافسة</a>
     </div>
+    <div class="card mt install-card" id="installCard" hidden>
+      <div style="display:flex;align-items:center;gap:14px">
+        <img src="/icons/icon-192.png" alt="" width="56" height="56" style="border-radius:14px;flex:none">
+        <div style="flex:1;min-width:0"><b style="color:var(--emerald)">ثبّت تطبيق أربعينية النور</b><div class="hint">افتحه من شاشة هاتفك الرئيسية بضغطة واحدة، كأي تطبيق.</div></div>
+      </div>
+      <button class="btn btn-primary btn-block mt" id="installBtn">📲 تنزيل التطبيق</button>
+      <div id="installHelp"></div>
+    </div>
     <div class="grid g2 mt2">
       <div class="card">
         <h2 class="section-title">عن التحدي</h2>
@@ -356,6 +370,7 @@ async function pageHome() {
       </div>
     </div>
   </div>`;
+  setupInstall();
   try {
     const d = await api("/leaderboard");
     $("#homeStats").innerHTML = `
@@ -759,6 +774,34 @@ function celebrate() {
       ctx.fill(); });
     if (++f < 110) requestAnimationFrame(tick); else c.remove();
   })();
+}
+
+// ---------- install (PWA) ----------
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; setupInstall(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; toast("تم تثبيت التطبيق ✓"); setupInstall(); });
+function setupInstall() {
+  const card = $("#installCard"); if (!card) return;
+  if (isStandalone()) { card.hidden = true; return; }
+  card.hidden = false;
+  $("#installBtn").onclick = async () => {
+    const help = $("#installHelp");
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      const r = await deferredInstall.userChoice.catch(() => null);
+      deferredInstall = null;
+      if (r && r.outcome === "accepted") card.hidden = true;
+      return;
+    }
+    help.innerHTML = isIOS()
+      ? `<div class="msg info mt">على الآيفون: افتح الموقع في <b>Safari</b>، ثم اضغط زر المشاركة <b>⬆️</b> أسفل الشاشة، واختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>.</div>`
+      : `<div class="msg info mt">افتح قائمة المتصفح <b>⋮</b> أعلى الشاشة، واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>`;
+  };
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 
 // ---------- router ----------
