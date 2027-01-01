@@ -158,6 +158,8 @@ th{color:var(--emerald);font-size:.85rem}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .member-chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--mint-2);border:1px solid var(--mint);color:var(--emerald);font-weight:700;font-size:.92rem}
 .member-chip.me{background:var(--gold-soft);border-color:var(--gold-2);color:#6b5217}
+.member-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.member-tools select{padding:6px 8px;border-radius:10px;border:1.5px solid #e1d8bf;background:#fffdf8;font-family:inherit;font-size:.88rem;max-width:100%}
 .chip{width:28px;height:28px;border-radius:7px;font-size:.72rem;display:grid;place-items:center;cursor:pointer;background:#f4f0e4;color:#9a927c;border:1px solid #e9e1ca}
 .chip.on{background:var(--emerald-3);color:#fff;border-color:var(--emerald-3)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed #eadfc4}
@@ -682,6 +684,8 @@ async function pageAdmin() {
     app.innerHTML = `<div class="wrap mt2"><div class="msg err">${esc(e.message)}</div></div>`; return;
   }
   const s = d.settings;
+  const teamOptions = (exceptId) => d.teams.filter((x) => x.id !== exceptId)
+    .map((x) => `<option value="${x.id}">${esc(x.name)} (${arNum(x.members.length)}/${arNum(s.maxTeamSize)})</option>`).join("");
   app.innerHTML = `<div class="wrap mt2">
     <div class="card">
       <h2 class="section-title">لوحة الإشراف</h2>
@@ -713,7 +717,9 @@ async function pageAdmin() {
       <p class="hint">اضغط على الفريق لعرض الأعضاء. اضغط على رقم أي يوم لإضافة إنجاز أو حذفه (تصحيح).</p>
       <input type="text" id="asearch" placeholder="🔍 ابحث عن فريق أو مستخدم">
       <div id="ateams" class="mt"></div>
-      ${d.loneUsers.length ? `<p class="hint mt">مستخدمون لم ينضموا لفريق بعد: ${d.loneUsers.map((u) => esc(u.username)).join("، ")}</p>` : ""}
+      ${d.loneUsers.length ? `<h4 class="mt" style="color:var(--emerald);margin-bottom:4px">مستخدمون بلا فريق (${arNum(d.loneUsers.length)})</h4>
+        <div id="alone">${d.loneUsers.map((u) => `<div class="member-row mt"><b>${esc(u.username)}</b> <span class="hint">— ${arNum(u.days.length)} ختمة</span>
+          <div class="member-tools"><select class="move-sel" data-u="${u.id}" data-name="${esc(u.username)}"><option value="">➕ إضافة إلى فريق…</option>${teamOptions(null)}</select></div></div>`).join("")}</div>` : ""}
     </div>
   </div>`;
   $("#sf").onsubmit = async (e) => {
@@ -729,13 +735,29 @@ async function pageAdmin() {
     $("#ateams").innerHTML = list.length ? list.map((t) => `
       <details class="team" ${q ? "open" : ""}>
         <summary><span>${esc(t.name)} <span class="hint">(${esc(t.code)})</span></span><span style="display:flex;gap:8px;align-items:center">${arNum(t.total)} ختمة · ${arNum(t.members.length)}/${arNum(s.maxTeamSize)} <button type="button" class="btn btn-danger btn-sm" data-del="${t.id}" data-name="${esc(t.name)}" title="حذف الفريق">🗑 حذف</button></span></summary>
-        ${t.members.map((m) => `<div class="mt"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} ختمة</span>
+        ${t.members.map((m) => `<div class="mt member-row"><b>${esc(m.username)}</b> <span class="hint">— ${arNum(m.days.length)} ختمة</span>
+          <div class="member-tools">
+            <select class="move-sel" data-u="${m.id}" data-name="${esc(m.username)}"><option value="">🔀 نقل إلى فريق…</option>${teamOptions(t.id)}</select>
+            <button type="button" class="btn btn-ghost btn-sm" data-rm="${m.id}" data-name="${esc(m.username)}" data-team="${esc(t.name)}">➖ إزالة من الفريق</button>
+          </div>
           <div class="chips">${Array.from({ length: s.totalDays }, (_, i) => i + 1).map((day) => `<span class="chip ${m.days.includes(day) ? "on" : ""}" data-u="${m.id}" data-d="${day}">${day}</span>`).join("")}</div></div>`).join("")}
         <button class="btn btn-danger btn-sm mt" data-del="${t.id}" data-name="${esc(t.name)}">🗑 حذف الفريق</button>
       </details>`).join("") : `<p class="hint">لا توجد نتائج.</p>`;
   };
   draw();
   $("#asearch").oninput = draw;
+  const onMove = async (e) => {
+    const sel = e.target.closest(".move-sel"); if (!sel || !sel.value) return;
+    const team = d.teams.find((x) => x.id === +sel.value);
+    const full = team.members.length >= s.maxTeamSize;
+    if (!confirm(`نقل «${sel.dataset.name}» إلى فريق «${team.name}»؟${full ? "\n⚠️ الفريق مكتمل، وسيتجاوز الحد الأقصى." : ""}\nختماته تبقى محفوظة وتنتقل معه.`)) { sel.value = ""; return; }
+    try {
+      const r = await api("/admin/member", { method: "POST", body: { userId: +sel.dataset.u, action: "move", teamId: +sel.value } });
+      toast(`تم النقل ✓${r.oldTeamDeleted ? " — وحُذف الفريق السابق لأنه أصبح فارغًا" : ""}`); pageAdmin();
+    } catch (er) { toast(er.message); sel.value = ""; }
+  };
+  $("#ateams").addEventListener("change", onMove);
+  if ($("#alone")) $("#alone").addEventListener("change", onMove);
   $("#ateams").onclick = async (e) => {
     const chip = e.target.closest(".chip");
     if (chip) {
@@ -747,6 +769,15 @@ async function pageAdmin() {
         if (m) { const day = +chip.dataset.d; m.days = on ? m.days.filter((x) => x !== day) : [...m.days, day]; }
         d.teams.forEach((t) => (t.total = t.members.reduce((a, x) => a + x.days.length, 0)));
         toast(on ? "حُذف الإنجاز" : "أضيف الإنجاز");
+      } catch (er) { toast(er.message); }
+      return;
+    }
+    const rm = e.target.closest("[data-rm]");
+    if (rm) {
+      if (!confirm(`إزالة «${rm.dataset.name}» من فريق «${rm.dataset.team}»؟\nختماته تبقى محفوظة، ويمكنه الانضمام لفريق آخر.`)) return;
+      try {
+        const r = await api("/admin/member", { method: "POST", body: { userId: +rm.dataset.rm, action: "remove" } });
+        toast(`تمت الإزالة ✓${r.oldTeamDeleted ? " — وحُذف الفريق لأنه أصبح فارغًا" : ""}`); pageAdmin();
       } catch (er) { toast(er.message); }
       return;
     }
